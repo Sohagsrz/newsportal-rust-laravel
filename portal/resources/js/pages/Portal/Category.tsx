@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import PortalLayout from '../../components/PortalLayout';
 import type { Article, Category } from '../../types';
 
@@ -11,8 +11,6 @@ interface Props {
 export default function CategoryPage({ category, articles, mostReadArticles }: Props) {
     return (
         <PortalLayout activeCategorySlug={category.slug}>
-            <Head title={`${category.name_bn} — Bartayan News`} />
-
             <div className="mb-8 border-b-2 border-[#D60000] pb-3">
                 <h1 className="font-serif text-3xl font-extrabold text-[#111111]">
                     {category.name_bn}

@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { useState } from 'react';
 import PortalLayout from '../../components/PortalLayout';
 import type { Article } from '../../types';
@@ -29,8 +29,6 @@ export default function Home({
 
     return (
         <PortalLayout>
-            <Head title="Bartayan News — বার্তায়ন নিউজ | সত্য ও ন্যায়ের পথে প্রতিদিন" />
-
             {/* Broadsheet Hero Section */}
             <section className="grid gap-8 border-b border-zinc-200 pb-8 lg:grid-cols-12">
                 {/* Lead + Secondary Column */}

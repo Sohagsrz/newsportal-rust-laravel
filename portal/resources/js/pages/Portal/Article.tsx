@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import PortalLayout from '../../components/PortalLayout';
 import RichBody from '../../components/RichBody';
 import type { Article } from '../../types';
@@ -19,8 +19,6 @@ export default function ArticleDetail({
 
     return (
         <PortalLayout activeCategorySlug={article.category?.slug}>
-            <Head title={`${article.title} — Bartayan News`} />
-
             <div className="grid gap-10 lg:grid-cols-12">
                 <article className="lg:col-span-8">
                     {/* Breadcrumb */}

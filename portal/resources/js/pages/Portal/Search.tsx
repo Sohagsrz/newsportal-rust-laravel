@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import PortalLayout from '../../components/PortalLayout';
 import type { Article } from '../../types';
@@ -18,8 +18,6 @@ export default function SearchPage({ query, articles }: Props) {
 
     return (
         <PortalLayout>
-            <Head title={`অনুসন্ধান: ${query || '...'} — Bartayan News`} />
-
             <div className="mx-auto max-w-3xl">
                 <h1 className="mb-4 font-serif text-2xl font-bold text-zinc-900">
                     সংবাদ অনুসন্ধান

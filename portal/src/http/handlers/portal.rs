@@ -1,4 +1,5 @@
 use laravel::db;
+use laravel::head::{self, Head, OgImage, OgType};
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
@@ -75,6 +76,12 @@ pub async fn home() -> laravel::Result<Page> {
         .take(4)
         .collect::<Vec<_>>();
 
+    head::merge(
+        Head::new()
+            .exact_title("Bartayan News — বার্তায়ন নিউজ | সত্য ও ন্যায়ের পথে প্রতিদিন")
+            .description("Bartayan News: Bangla & English news portal built with Laravel Rust."),
+    );
+
     Ok(inertia::render(
         "Portal/Home",
         props! {
@@ -131,6 +138,17 @@ pub async fn show_article(
         .get()
         .await?;
 
+    let mut page_head = Head::new()
+        .title(&full_article.title)
+        .description(&full_article.summary)
+        .og_type(OgType::Article);
+
+    if let Some(ref img) = full_article.featured_image {
+        page_head = page_head.og_image(OgImage::new(img));
+    }
+
+    head::merge(page_head);
+
     Ok(inertia::render(
         "Portal/Article",
         props! {
@@ -158,6 +176,17 @@ pub async fn show_category(category: Category) -> laravel::Result<Page> {
         .limit(6)
         .get()
         .await?;
+
+    head::merge(
+        Head::new()
+            .title(&category.name_bn)
+            .description(
+                category
+                    .description
+                    .as_deref()
+                    .unwrap_or("Bartayan News category archive"),
+            ),
+    );
 
     Ok(inertia::render(
         "Portal/Category",
@@ -189,6 +218,13 @@ pub async fn search(Query(params): Query<SearchQuery>) -> laravel::Result<Page> 
             .get()
             .await?
     };
+
+    let title = if query_str.is_empty() {
+        "অনুসন্ধান".to_string()
+    } else {
+        format!("অনুসন্ধান: {query_str}")
+    };
+    head::merge(Head::new().title(&title));
 
     Ok(inertia::render(
         "Portal/Search",
