@@ -1,6 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AdSlot from '../../components/AdSlot';
+import { PlayIcon } from '../../components/Icons';
 import PortalLayout from '../../components/PortalLayout';
 import type { Article, PhotoGallery, Poll, SharedProps, VideoItem } from '../../types';
 
@@ -307,7 +308,7 @@ export default function Home({
                                     />
                                     <span className="absolute inset-0 flex items-center justify-center">
                                         <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#D60000]/90 text-white shadow-lg transition group-hover:scale-110">
-                                            ▶
+                                            <PlayIcon className="ml-0.5 h-5 w-5" />
                                         </span>
                                     </span>
                                     {v.duration && (

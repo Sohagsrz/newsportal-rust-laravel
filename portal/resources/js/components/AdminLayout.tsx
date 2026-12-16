@@ -1,6 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 import type { SharedProps } from '../types';
+import { CloseIcon, MenuIcon } from './Icons';
 
 export function usePermission() {
     const { auth } = usePage<SharedProps>().props;
@@ -156,11 +157,11 @@ export default function AdminLayout({
                         <div className="flex items-center gap-3">
                             <button
                                 type="button"
-                                onClick={() => setMobileOpen((v) => !v)}
-                                aria-label="Toggle Admin Menu"
-                                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded border border-zinc-300 text-lg text-zinc-700 hover:border-[#D60000] hover:text-[#D60000] lg:hidden"
+                                onClick={() => setMobileOpen(true)}
+                                aria-label="Open Admin Menu"
+                                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded border border-zinc-300 text-zinc-700 hover:border-[#D60000] hover:text-[#D60000] lg:hidden"
                             >
-                                {mobileOpen ? '✕' : '☰'}
+                                <MenuIcon className="h-5 w-5" />
                             </button>
                             <h1 className="font-serif text-xl font-bold text-zinc-900 sm:text-2xl">
                                 {title}
@@ -178,20 +179,41 @@ export default function AdminLayout({
                     </header>
 
                     {mobileOpen && (
-                        <nav className="border-b border-zinc-200 bg-white p-3 lg:hidden">
-                            <div className="grid grid-cols-2 gap-1.5">
-                                {navItems.map((item) => (
-                                    <Link
-                                        key={item.href}
-                                        href={item.href}
+                        <div
+                            className="fixed inset-0 z-50 flex lg:hidden"
+                            onClick={() => setMobileOpen(false)}
+                        >
+                            <div className="fixed inset-0 bg-black/50 backdrop-blur-[1px]" />
+                            <aside
+                                className="relative z-10 flex h-full w-64 max-w-[80vw] flex-col bg-white shadow-2xl"
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-4">
+                                    <span className="font-serif text-base font-bold text-zinc-900">
+                                        Bartayan News CMS
+                                    </span>
+                                    <button
+                                        type="button"
                                         onClick={() => setMobileOpen(false)}
-                                        className="rounded border border-zinc-200 px-3 py-2 text-xs font-medium text-zinc-700 hover:border-[#D60000] hover:text-[#D60000]"
+                                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded border border-zinc-200 text-zinc-700"
                                     >
-                                        {item.label}
-                                    </Link>
-                                ))}
-                            </div>
-                        </nav>
+                                        <CloseIcon className="h-4 w-4" />
+                                    </button>
+                                </div>
+                                <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+                                    {navItems.map((item) => (
+                                        <Link
+                                            key={item.href}
+                                            href={item.href}
+                                            onClick={() => setMobileOpen(false)}
+                                            className="block rounded-md px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 hover:text-[#D60000]"
+                                        >
+                                            {item.label}
+                                        </Link>
+                                    ))}
+                                </nav>
+                            </aside>
+                        </div>
                     )}
 
                     <main className="flex-1 p-6">

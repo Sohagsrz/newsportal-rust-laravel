@@ -1,5 +1,6 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import AdminLayout from '../../../components/AdminLayout';
+import { ChevronDownIcon, ChevronUpIcon } from '../../../components/Icons';
 import type { Category, MenuItem } from '../../../types';
 
 interface Props {
@@ -194,17 +195,17 @@ export default function MenusIndex({ items, categories }: Props) {
                                             <button
                                                 type="button"
                                                 onClick={() => moveOrder(item, -1)}
-                                                className="cursor-pointer rounded border border-zinc-200 px-1.5 py-0.5 hover:bg-zinc-100"
+                                                className="cursor-pointer rounded border border-zinc-200 p-1 hover:bg-zinc-100"
                                             >
-                                                ↑
+                                                <ChevronUpIcon />
                                             </button>
                                             <span className="w-5 text-center">{item.sort_order}</span>
                                             <button
                                                 type="button"
                                                 onClick={() => moveOrder(item, 1)}
-                                                className="cursor-pointer rounded border border-zinc-200 px-1.5 py-0.5 hover:bg-zinc-100"
+                                                className="cursor-pointer rounded border border-zinc-200 p-1 hover:bg-zinc-100"
                                             >
-                                                ↓
+                                                <ChevronDownIcon />
                                             </button>
                                         </div>
                                     </td>

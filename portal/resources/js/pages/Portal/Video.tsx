@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import AdSlot from '../../components/AdSlot';
+import { PlayIcon } from '../../components/Icons';
 import PortalLayout from '../../components/PortalLayout';
 import type { SharedProps, VideoItem } from '../../types';
 
@@ -78,8 +79,8 @@ export default function VideoDetail({ video, moreVideos }: Props) {
                                             alt={v.title}
                                             className="h-full w-full object-cover"
                                         />
-                                        <span className="absolute inset-0 flex items-center justify-center text-xs text-white">
-                                            ▶
+                                        <span className="absolute inset-0 flex items-center justify-center text-white">
+                                            <PlayIcon className="h-5 w-5 drop-shadow" />
                                         </span>
                                     </div>
                                     <div>

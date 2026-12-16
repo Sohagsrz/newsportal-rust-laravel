@@ -2,6 +2,7 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 import type { SharedProps } from '../types';
 import AdSlot from './AdSlot';
+import { CloseIcon, MenuIcon, SearchIcon } from './Icons';
 
 export default function PortalLayout({
     children,
@@ -94,9 +95,10 @@ export default function PortalLayout({
                         <button
                             type="button"
                             onClick={() => setSearchOpen((v) => !v)}
-                            className="cursor-pointer font-medium text-zinc-700 hover:text-[#D60000]"
+                            className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-zinc-700 hover:text-[#D60000]"
                         >
-                            {isEn ? 'Search' : 'অনুসন্ধান'}
+                            <SearchIcon className="h-3.5 w-3.5" />
+                            <span>{isEn ? 'Search' : 'অনুসন্ধান'}</span>
                         </button>
 
                         {auth.user ? (
@@ -138,11 +140,11 @@ export default function PortalLayout({
                 <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:justify-center sm:py-5">
                     <button
                         type="button"
-                        onClick={() => setMobileMenuOpen((v) => !v)}
-                        aria-label="Toggle Menu"
-                        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded border border-zinc-300 text-lg text-zinc-800 hover:border-[#D60000] hover:text-[#D60000] sm:hidden"
+                        onClick={() => setMobileMenuOpen(true)}
+                        aria-label="Open Navigation"
+                        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded border border-zinc-300 text-zinc-800 hover:border-[#D60000] hover:text-[#D60000] sm:hidden"
                     >
-                        {mobileMenuOpen ? '✕' : '☰'}
+                        <MenuIcon className="h-5 w-5" />
                     </button>
                     <Link href="/" className="group text-center">
                         <div className="font-serif text-3xl font-extrabold tracking-tight text-[#111111] sm:text-5xl">
@@ -156,51 +158,132 @@ export default function PortalLayout({
                         type="button"
                         onClick={() => setSearchOpen((v) => !v)}
                         aria-label="Toggle Search"
-                        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded border border-zinc-300 text-sm text-zinc-800 hover:border-[#D60000] hover:text-[#D60000] sm:hidden"
+                        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded border border-zinc-300 text-zinc-800 hover:border-[#D60000] hover:text-[#D60000] sm:hidden"
                     >
-                        🔍
+                        <SearchIcon className="h-4 w-4" />
                     </button>
                 </div>
 
-                {/* Mobile Slide-Down Navigation Drawer */}
+                {/* Mobile Slide-Over Sidenav Drawer */}
                 {mobileMenuOpen && (
-                    <div className="border-t border-zinc-200 bg-white px-4 py-4 sm:hidden">
-                        <div className="grid grid-cols-2 gap-2">
-                            {headerMenus.map((item) => {
-                                const isHome = item.url === '/' && !activeCategorySlug;
-                                const isCat =
-                                    activeCategorySlug &&
-                                    item.url === `/category/${activeCategorySlug}`;
-                                const active = isHome || isCat;
-                                const label = isEn ? item.label_en : item.label_bn;
+                    <div
+                        className="fixed inset-0 z-50 flex sm:hidden"
+                        onClick={() => setMobileMenuOpen(false)}
+                    >
+                        <div className="fixed inset-0 bg-black/50 backdrop-blur-[1px]" />
+                        <aside
+                            className="relative z-10 flex h-full w-72 max-w-[82vw] flex-col bg-white shadow-2xl"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-4">
+                                <span className="font-serif text-xl font-extrabold text-[#111111]">
+                                    Bartayan <span className="text-[#D60000]">News</span>
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    aria-label="Close Navigation"
+                                    className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded border border-zinc-200 text-zinc-700 hover:border-[#D60000] hover:text-[#D60000]"
+                                >
+                                    <CloseIcon className="h-4 w-4" />
+                                </button>
+                            </div>
 
-                                return item.open_in_new_tab ? (
-                                    <a
-                                        key={item.id}
-                                        href={item.url}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        onClick={() => setMobileMenuOpen(false)}
-                                        className="rounded border border-zinc-200 px-3 py-2 text-sm font-semibold text-zinc-800"
-                                    >
-                                        {label}
-                                    </a>
-                                ) : (
+                            <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+                                {headerMenus.map((item) => {
+                                    const isHome = item.url === '/' && !activeCategorySlug;
+                                    const isCat =
+                                        activeCategorySlug &&
+                                        item.url === `/category/${activeCategorySlug}`;
+                                    const active = isHome || isCat;
+                                    const label = isEn ? item.label_en : item.label_bn;
+
+                                    return item.open_in_new_tab ? (
+                                        <a
+                                            key={item.id}
+                                            href={item.url}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            onClick={() => setMobileMenuOpen(false)}
+                                            className="block rounded-md px-3 py-2.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-100"
+                                        >
+                                            {label}
+                                        </a>
+                                    ) : (
+                                        <Link
+                                            key={item.id}
+                                            href={item.url}
+                                            onClick={() => setMobileMenuOpen(false)}
+                                            className={`block rounded-md px-3 py-2.5 text-sm font-semibold ${
+                                                active
+                                                    ? 'bg-[#D60000] text-white'
+                                                    : 'text-zinc-800 hover:bg-zinc-100'
+                                            }`}
+                                        >
+                                            {label}
+                                        </Link>
+                                    );
+                                })}
+
+                                <div className="my-3 border-t border-zinc-200 pt-3">
                                     <Link
-                                        key={item.id}
-                                        href={item.url}
+                                        href="/videos"
                                         onClick={() => setMobileMenuOpen(false)}
-                                        className={`rounded border px-3 py-2 text-sm font-semibold ${
-                                            active
-                                                ? 'border-[#D60000] bg-[#D60000] text-white'
-                                                : 'border-zinc-200 text-zinc-800 hover:border-[#D60000]'
-                                        }`}
+                                        className="block rounded-md px-3 py-2 text-sm font-semibold text-zinc-700 hover:bg-zinc-100"
                                     >
-                                        {label}
+                                        {isEn ? 'Videos' : 'ভিডিও'}
                                     </Link>
-                                );
-                            })}
-                        </div>
+                                    <Link
+                                        href="/photos"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="block rounded-md px-3 py-2 text-sm font-semibold text-zinc-700 hover:bg-zinc-100"
+                                    >
+                                        {isEn ? 'Photo Gallery' : 'ছবির গল্প'}
+                                    </Link>
+                                    <Link
+                                        href="/sitemap"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="block rounded-md px-3 py-2 text-sm font-semibold text-zinc-700 hover:bg-zinc-100"
+                                    >
+                                        {isEn ? 'Sitemap' : 'সাইটম্যাপ'}
+                                    </Link>
+                                </div>
+                            </nav>
+
+                            <div className="border-t border-zinc-200 p-4 text-xs">
+                                {auth.user ? (
+                                    <div className="flex items-center justify-between">
+                                        <span className="font-semibold text-zinc-900">
+                                            {auth.user.name}
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={() => router.post('/logout')}
+                                            className="cursor-pointer font-semibold text-[#D60000]"
+                                        >
+                                            {isEn ? 'Sign Out' : 'লগআউট'}
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div className="flex gap-2">
+                                        <Link
+                                            href="/login"
+                                            onClick={() => setMobileMenuOpen(false)}
+                                            className="flex-1 rounded bg-[#D60000] py-2 text-center font-semibold text-white"
+                                        >
+                                            {isEn ? 'Sign In' : 'লগইন'}
+                                        </Link>
+                                        <Link
+                                            href="/register"
+                                            onClick={() => setMobileMenuOpen(false)}
+                                            className="flex-1 rounded border border-zinc-300 py-2 text-center font-semibold text-zinc-800"
+                                        >
+                                            {isEn ? 'Register' : 'নিবন্ধন'}
+                                        </Link>
+                                    </div>
+                                )}
+                            </div>
+                        </aside>
                     </div>
                 )}
 
