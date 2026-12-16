@@ -1,4 +1,5 @@
 import { Head, router, useForm } from '@inertiajs/react';
+import { useState } from 'react';
 import AdminLayout from '../../../components/AdminLayout';
 import type { Article, BreakingNews } from '../../../types';
 
@@ -8,25 +9,51 @@ interface Props {
 }
 
 export default function BreakingIndex({ items, articles }: Props) {
-    const { data, setData, post, reset, processing } = useForm({
+    const [editing, setEditing] = useState<BreakingNews | null>(null);
+
+    const { data, setData, reset, processing } = useForm({
         headline: '',
         article_id: '' as string | number,
         priority: 10,
         is_active: true,
     });
 
+    const startEdit = (item: BreakingNews) => {
+        setEditing(item);
+        setData({
+            headline: item.headline,
+            article_id: item.article_id ?? '',
+            priority: item.priority,
+            is_active: item.is_active,
+        });
+    };
+
+    const cancelEdit = () => {
+        setEditing(null);
+        reset();
+    };
+
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
-        router.post(
-            '/admin/breaking',
-            {
-                headline: data.headline,
-                article_id: data.article_id ? Number(data.article_id) : null,
-                priority: data.priority,
-                is_active: data.is_active,
-            },
-            { onSuccess: () => reset() },
-        );
+        const payload = {
+            headline: data.headline,
+            article_id: data.article_id ? Number(data.article_id) : null,
+            priority: data.priority,
+            is_active: data.is_active,
+        };
+
+        if (editing) {
+            router.put(`/admin/breaking/${editing.id}`, payload, {
+                onSuccess: () => {
+                    setEditing(null);
+                    reset();
+                },
+            });
+        } else {
+            router.post('/admin/breaking', payload, {
+                onSuccess: () => reset(),
+            });
+        }
     };
 
     const toggleActive = (item: BreakingNews) => {
@@ -40,16 +67,27 @@ export default function BreakingIndex({ items, articles }: Props) {
 
     return (
         <AdminLayout title="Breaking News Ticker">
-            <Head title="Breaking News — Newsroom CMS" />
+            <Head title="Breaking News — Bartayan News" />
 
             <div className="grid gap-6 lg:grid-cols-3">
                 <form
                     onSubmit={submit}
                     className="space-y-4 rounded-lg border border-zinc-200 bg-white p-5"
                 >
-                    <h2 className="font-serif text-lg font-bold text-zinc-900">
-                        Add Breaking Alert
-                    </h2>
+                    <div className="flex items-center justify-between">
+                        <h2 className="font-serif text-lg font-bold text-zinc-900">
+                            {editing ? 'Edit Breaking Alert' : 'Add Breaking Alert'}
+                        </h2>
+                        {editing && (
+                            <button
+                                type="button"
+                                onClick={cancelEdit}
+                                className="cursor-pointer text-xs font-medium text-zinc-500 hover:text-zinc-900"
+                            >
+                                Cancel
+                            </button>
+                        )}
+                    </div>
                     <div>
                         <label className="mb-1 block text-xs font-semibold text-zinc-700">
                             Ticker Headline *
@@ -95,7 +133,7 @@ export default function BreakingIndex({ items, articles }: Props) {
                         disabled={processing}
                         className="w-full cursor-pointer rounded bg-[#D60000] py-2 text-xs font-semibold text-white hover:bg-[#A80000]"
                     >
-                        Publish Breaking Ticker
+                        {editing ? 'Update Breaking Alert' : 'Publish Breaking Ticker'}
                     </button>
                 </form>
 
@@ -114,7 +152,14 @@ export default function BreakingIndex({ items, articles }: Props) {
                                     {item.is_active ? 'Active on ticker' : 'Paused'}
                                 </div>
                             </div>
-                            <div className="flex shrink-0 items-center gap-2 text-xs">
+                            <div className="flex shrink-0 items-center gap-3 text-xs">
+                                <button
+                                    type="button"
+                                    onClick={() => startEdit(item)}
+                                    className="cursor-pointer font-medium text-zinc-700 hover:text-[#D60000]"
+                                >
+                                    Edit
+                                </button>
                                 <button
                                     type="button"
                                     onClick={() => toggleActive(item)}

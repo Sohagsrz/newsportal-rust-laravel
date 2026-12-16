@@ -60,6 +60,7 @@ pub fn routes(route: &mut Router) {
 
             route.get("/menus", admin::menus::index);
             route.post("/menus", admin::menus::store);
+            route.post("/menus/reorder", admin::menus::reorder);
             route.put("/menus/{menu_item}", admin::menus::update);
             route.delete("/menus/{menu_item}", admin::menus::destroy);
 

@@ -1,4 +1,5 @@
 import { Head, router, useForm } from '@inertiajs/react';
+import { useState } from 'react';
 import AdminLayout from '../../../components/AdminLayout';
 import ImageUploader from '../../../components/ImageUploader';
 import type { Ad } from '../../../types';
@@ -16,7 +17,9 @@ const PLACEMENTS = [
 ];
 
 export default function AdsIndex({ ads }: Props) {
-    const { data, setData, post, reset, processing } = useForm({
+    const [editing, setEditing] = useState<Ad | null>(null);
+
+    const { data, setData, post, put, reset, processing } = useForm({
         title: '',
         advertiser: '',
         placement: 'sidebar_rect',
@@ -30,9 +33,40 @@ export default function AdsIndex({ ads }: Props) {
         is_active: true,
     });
 
+    const startEdit = (ad: Ad) => {
+        setEditing(ad);
+        setData({
+            title: ad.title,
+            advertiser: ad.advertiser ?? '',
+            placement: ad.placement,
+            ad_type: ad.ad_type,
+            image_url: ad.image_url ?? '',
+            target_url: ad.target_url ?? '',
+            html_code: ad.html_code ?? '',
+            starts_at: ad.starts_at ? ad.starts_at.slice(0, 16) : '',
+            ends_at: ad.ends_at ? ad.ends_at.slice(0, 16) : '',
+            priority: ad.priority,
+            is_active: ad.is_active,
+        });
+    };
+
+    const cancelEdit = () => {
+        setEditing(null);
+        reset();
+    };
+
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
-        post('/admin/ads', { onSuccess: () => reset() });
+        if (editing) {
+            put(`/admin/ads/${editing.id}`, {
+                onSuccess: () => {
+                    setEditing(null);
+                    reset();
+                },
+            });
+        } else {
+            post('/admin/ads', { onSuccess: () => reset() });
+        }
     };
 
     const toggleActive = (ad: Ad) => {
@@ -63,9 +97,20 @@ export default function AdsIndex({ ads }: Props) {
                     onSubmit={submit}
                     className="space-y-4 rounded-lg border border-zinc-200 bg-white p-5 xl:col-span-4"
                 >
-                    <h2 className="font-serif text-lg font-bold text-zinc-900">
-                        Create Ad Campaign
-                    </h2>
+                    <div className="flex items-center justify-between">
+                        <h2 className="font-serif text-lg font-bold text-zinc-900">
+                            {editing ? 'Edit Ad Campaign' : 'Create Ad Campaign'}
+                        </h2>
+                        {editing && (
+                            <button
+                                type="button"
+                                onClick={cancelEdit}
+                                className="cursor-pointer text-xs font-medium text-zinc-500 hover:text-zinc-900"
+                            >
+                                Cancel
+                            </button>
+                        )}
+                    </div>
 
                     <div>
                         <label className="mb-1 block text-xs font-semibold text-zinc-700">
@@ -214,7 +259,7 @@ export default function AdsIndex({ ads }: Props) {
                         disabled={processing}
                         className="w-full cursor-pointer rounded bg-[#D60000] py-2 text-xs font-semibold text-white hover:bg-[#A80000]"
                     >
-                        Launch Ad Campaign
+                        {editing ? 'Update Ad Campaign' : 'Launch Ad Campaign'}
                     </button>
                 </form>
 
@@ -279,7 +324,14 @@ export default function AdsIndex({ ads }: Props) {
                                     </div>
                                 </div>
 
-                                <div className="flex shrink-0 items-center gap-2 text-xs">
+                                <div className="flex shrink-0 items-center gap-3 text-xs">
+                                    <button
+                                        type="button"
+                                        onClick={() => startEdit(ad)}
+                                        className="cursor-pointer font-medium text-zinc-700 hover:text-[#D60000]"
+                                    >
+                                        Edit
+                                    </button>
                                     <button
                                         type="button"
                                         onClick={() => toggleActive(ad)}

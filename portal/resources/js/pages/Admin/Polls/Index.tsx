@@ -1,4 +1,5 @@
 import { Head, router, useForm } from '@inertiajs/react';
+import { useState } from 'react';
 import AdminLayout from '../../../components/AdminLayout';
 import type { Poll } from '../../../types';
 
@@ -7,7 +8,9 @@ interface Props {
 }
 
 export default function PollsIndex({ polls }: Props) {
-    const { data, setData, post, reset, processing } = useForm({
+    const [editing, setEditing] = useState<Poll | null>(null);
+
+    const { data, setData, post, put, reset, processing } = useForm({
         question: '',
         question_en: '',
         option_a: 'হ্যাঁ',
@@ -16,9 +19,35 @@ export default function PollsIndex({ polls }: Props) {
         is_active: true,
     });
 
+    const startEdit = (p: Poll) => {
+        setEditing(p);
+        setData({
+            question: p.question,
+            question_en: p.question_en ?? '',
+            option_a: p.option_a,
+            option_b: p.option_b,
+            option_c: p.option_c ?? '',
+            is_active: p.is_active,
+        });
+    };
+
+    const cancelEdit = () => {
+        setEditing(null);
+        reset();
+    };
+
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
-        post('/admin/polls', { onSuccess: () => reset() });
+        if (editing) {
+            put(`/admin/polls/${editing.id}`, {
+                onSuccess: () => {
+                    setEditing(null);
+                    reset();
+                },
+            });
+        } else {
+            post('/admin/polls', { onSuccess: () => reset() });
+        }
     };
 
     const toggleActive = (p: Poll) => {
@@ -41,7 +70,20 @@ export default function PollsIndex({ polls }: Props) {
                     onSubmit={submit}
                     className="space-y-4 rounded-lg border border-zinc-200 bg-white p-5"
                 >
-                    <h2 className="font-serif text-lg font-bold text-zinc-900">Create Poll</h2>
+                    <div className="flex items-center justify-between">
+                        <h2 className="font-serif text-lg font-bold text-zinc-900">
+                            {editing ? 'Edit Poll' : 'Create Poll'}
+                        </h2>
+                        {editing && (
+                            <button
+                                type="button"
+                                onClick={cancelEdit}
+                                className="cursor-pointer text-xs font-medium text-zinc-500 hover:text-zinc-900"
+                            >
+                                Cancel
+                            </button>
+                        )}
+                    </div>
                     <div>
                         <label className="mb-1 block text-xs font-semibold text-zinc-700">
                             Question (Bangla) *
@@ -105,7 +147,7 @@ export default function PollsIndex({ polls }: Props) {
                         disabled={processing}
                         className="w-full cursor-pointer rounded bg-[#D60000] py-2 text-xs font-semibold text-white hover:bg-[#A80000]"
                     >
-                        Publish Poll
+                        {editing ? 'Update Poll' : 'Publish Poll'}
                     </button>
                 </form>
 
@@ -139,7 +181,14 @@ export default function PollsIndex({ polls }: Props) {
                                             </div>
                                         </div>
                                     </div>
-                                    <div className="flex shrink-0 items-center gap-2 text-xs">
+                                    <div className="flex shrink-0 items-center gap-3 text-xs">
+                                        <button
+                                            type="button"
+                                            onClick={() => startEdit(p)}
+                                            className="cursor-pointer font-medium text-zinc-700 hover:text-[#D60000]"
+                                        >
+                                            Edit
+                                        </button>
                                         <button
                                             type="button"
                                             onClick={() => toggleActive(p)}

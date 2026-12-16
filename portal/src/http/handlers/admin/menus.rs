@@ -1,4 +1,5 @@
 use laravel::auth::Authenticated;
+use laravel::db;
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};
 use laravel::prelude::*;
@@ -130,4 +131,29 @@ pub async fn destroy(
     .await?;
 
     Ok(redirect!(index).with("status", "Menu item removed."))
+}
+
+#[laravel::input]
+#[validate(authenticated)]
+pub struct ReorderMenuInput {
+    pub ids: Vec<u64>,
+}
+
+pub async fn reorder(
+    Authenticated(user): Authenticated<User>,
+    Valid(input): Valid<ReorderMenuInput>,
+) -> laravel::Result<Redirect> {
+    user.authorize(MenuPolicy::manage, ()).await?;
+
+    for (idx, id) in input.ids.iter().enumerate() {
+        let mid = *id as i64;
+        let order = idx as i32;
+        db::query!("UPDATE menu_items SET sort_order = {order} WHERE id = {mid}")
+            .statement()
+            .await?;
+    }
+
+    audit::record(Some(user.id), "menu.reordered", "MenuItem", None, None).await?;
+
+    Ok(redirect!(index).with("status", "Menu order saved."))
 }
