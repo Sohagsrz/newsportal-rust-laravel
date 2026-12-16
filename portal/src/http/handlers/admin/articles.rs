@@ -1,11 +1,12 @@
 use laravel::auth::Authenticated;
+use laravel::db;
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};
 use laravel::prelude::*;
 use laravel::validation::Valid;
 
 use crate::actions::{audit, workflow};
-use crate::models::{Article, ArticlePolicy, Category, User};
+use crate::models::{Article, ArticlePolicy, Category, Tag, User};
 
 #[laravel::query]
 pub struct ArticleFilters {
@@ -13,7 +14,7 @@ pub struct ArticleFilters {
     pub q: Option<String>,
 }
 
-#[laravel::input(fills = Article)]
+#[laravel::input]
 #[validate(authenticated)]
 pub struct ArticleInput {
     #[validate(required, max_length(255))]
@@ -37,6 +38,8 @@ pub struct ArticleInput {
     pub is_breaking: bool,
     #[serde(default)]
     pub is_featured: bool,
+    #[serde(default)]
+    pub tag_ids: Vec<u64>,
 }
 
 fn default_language() -> String {
@@ -96,11 +99,14 @@ pub async fn create(Authenticated(user): Authenticated<User>) -> laravel::Result
         .get()
         .await?;
 
+    let tags = Tag::query().order_by(Tag::name.asc()).get().await?;
+
     Ok(inertia::render(
         "Admin/Articles/Editor",
         props! {
             article => Option::<Article>::None,
             categories => categories,
+            tags => tags,
         },
     ))
 }
@@ -136,6 +142,16 @@ pub async fn store(
     })
     .await?;
 
+    let aid = article.id as i64;
+    for tid in &input.tag_ids {
+        let tid_i64 = *tid as i64;
+        db::query!(
+            "INSERT INTO article_tag (article_id, tag_id) VALUES ({aid}, {tid_i64}) ON CONFLICT DO NOTHING"
+        )
+        .statement()
+        .await?;
+    }
+
     workflow::save_revision(&article, user.id, Some("Initial draft")).await?;
     audit::record(
         Some(user.id),
@@ -156,7 +172,7 @@ pub async fn edit(
     user.authorize(ArticlePolicy::update, &article).await?;
 
     let full_article = Article::query()
-        .with((Article::category, Article::author, Article::revisions))
+        .with((Article::category, Article::author, Article::tags, Article::revisions))
         .find_or_fail(article.id)
         .await?;
 
@@ -165,11 +181,14 @@ pub async fn edit(
         .get()
         .await?;
 
+    let tags = Tag::query().order_by(Tag::name.asc()).get().await?;
+
     Ok(inertia::render(
         "Admin/Articles/Editor",
         props! {
             article => Some(full_article),
             categories => categories,
+            tags => tags,
         },
     ))
 }
@@ -203,6 +222,19 @@ pub async fn update(
         category_id: input.category_id,
     })
     .await?;
+
+    let aid = article.id as i64;
+    db::query!("DELETE FROM article_tag WHERE article_id = {aid}")
+        .statement()
+        .await?;
+    for tid in &input.tag_ids {
+        let tid_i64 = *tid as i64;
+        db::query!(
+            "INSERT INTO article_tag (article_id, tag_id) VALUES ({aid}, {tid_i64}) ON CONFLICT DO NOTHING"
+        )
+        .statement()
+        .await?;
+    }
 
     workflow::save_revision(&article, user.id, Some("Edited content")).await?;
     audit::record(

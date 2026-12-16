@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import PortalLayout from '../../components/PortalLayout';
+import RichBody from '../../components/RichBody';
 import type { Article } from '../../types';
 
 interface Props {
@@ -13,7 +14,8 @@ export default function ArticleDetail({
     relatedArticles,
     mostReadArticles,
 }: Props) {
-    const paragraphs = article.body.split('\n\n').filter(Boolean);
+    const wordCount = article.body.trim() ? article.body.trim().split(/\s+/).length : 0;
+    const readMinutes = Math.max(1, Math.ceil(wordCount / 180));
 
     return (
         <PortalLayout activeCategorySlug={article.category?.slug}>
@@ -65,6 +67,8 @@ export default function ArticleDetail({
                             )}
                         </div>
                         <div className="flex items-center gap-3">
+                            <span>{readMinutes} মিনিট পাঠ</span>
+                            <span>·</span>
                             <span>{article.view_count.toLocaleString()} বার পঠিত</span>
                         </div>
                     </div>
@@ -93,11 +97,22 @@ export default function ArticleDetail({
                         {article.summary}
                     </div>
 
-                    <div className="space-y-5 text-[17px] leading-[1.85] text-zinc-800">
-                        {paragraphs.map((p, idx) => (
-                            <p key={idx}>{p}</p>
-                        ))}
-                    </div>
+                    <RichBody content={article.body} />
+
+                    {article.tags && article.tags.length > 0 && (
+                        <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-zinc-200 pt-4">
+                            <span className="text-xs font-semibold text-zinc-500">বিষয়:</span>
+                            {article.tags.map((tag) => (
+                                <Link
+                                    key={tag.id}
+                                    href={`/search?q=${encodeURIComponent(tag.name)}`}
+                                    className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-700 hover:border-[#D60000] hover:text-[#D60000]"
+                                >
+                                    #{tag.name}
+                                </Link>
+                            ))}
+                        </div>
+                    )}
 
                     {/* Related Articles */}
                     {relatedArticles.length > 0 && (
