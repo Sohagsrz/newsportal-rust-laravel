@@ -13,7 +13,18 @@ pub struct SearchQuery {
     pub q: Option<String>,
 }
 
-pub async fn home(session: Session) -> laravel::Result<Page> {
+#[laravel::query]
+pub struct HomeQuery {
+    pub page: Option<usize>,
+}
+
+#[derive(serde::Serialize)]
+pub struct CategorySection {
+    pub category: Category,
+    pub articles: Vec<Article>,
+}
+
+pub async fn home(Query(query): Query<HomeQuery>, session: Session) -> laravel::Result<Page> {
     let slots = HomepageSlot::query()
         .with(HomepageSlot::article)
         .order_by(HomepageSlot::slot_position.asc())
@@ -35,14 +46,15 @@ pub async fn home(session: Session) -> laravel::Result<Page> {
         }
     }
 
-    let latest = Article::query()
+    let all_published = Article::query()
         .filter(Article::status.eq("published"))
         .with((Article::category, Article::author))
         .order_by(Article::published_at.desc())
         .order_by(Article::id.desc())
-        .limit(12)
         .get()
         .await?;
+
+    let latest: Vec<Article> = all_published.iter().take(12).cloned().collect();
 
     if lead_article.is_none() {
         lead_article = latest.first().cloned();
@@ -57,6 +69,57 @@ pub async fn home(session: Session) -> laravel::Result<Page> {
             .cloned()
             .collect();
     }
+
+    // Build multiple category sections (excluding opinion which has its own strip)
+    let active_categories = Category::query()
+        .filter(Category::is_active.eq(true))
+        .order_by(Category::sort_order.asc())
+        .get()
+        .await?;
+
+    let mut category_sections: Vec<CategorySection> = Vec::new();
+    for cat in active_categories {
+        if cat.slug == "opinion" {
+            continue;
+        }
+        let cat_articles: Vec<Article> = all_published
+            .iter()
+            .filter(|a| a.category_id == cat.id)
+            .take(4)
+            .cloned()
+            .collect();
+        if !cat_articles.is_empty() {
+            category_sections.push(CategorySection {
+                category: cat,
+                articles: cat_articles,
+            });
+        }
+    }
+
+    // Paginated "More News" feed (excluding lead + secondary hero stories)
+    let mut hero_ids = std::collections::HashSet::new();
+    if let Some(ref lead) = lead_article {
+        hero_ids.insert(lead.id);
+    }
+    for sec in &secondary_articles {
+        hero_ids.insert(sec.id);
+    }
+
+    let more_pool: Vec<Article> = all_published
+        .iter()
+        .filter(|a| !hero_ids.contains(&a.id))
+        .cloned()
+        .collect();
+    let per_page: usize = 9;
+    let total_more = more_pool.len();
+    let last_page = std::cmp::max(1, total_more.div_ceil(per_page));
+    let current_page = query.page.unwrap_or(1).clamp(1, last_page);
+    let offset = (current_page - 1) * per_page;
+    let more_articles: Vec<Article> = more_pool
+        .into_iter()
+        .skip(offset)
+        .take(per_page)
+        .collect();
 
     let most_read = Article::query()
         .filter(Article::status.eq("published"))
@@ -120,6 +183,14 @@ pub async fn home(session: Session) -> laravel::Result<Page> {
             latestArticles => latest,
             mostReadArticles => most_read,
             opinionArticles => opinion_articles,
+            categorySections => category_sections,
+            moreArticles => more_articles,
+            morePagination => serde_json::json!({
+                "page": current_page,
+                "per_page": per_page,
+                "total": total_more,
+                "last_page": last_page,
+            }),
             videos => videos,
             photos => photos,
             activePoll => active_poll,

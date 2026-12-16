@@ -3,7 +3,26 @@ import { useState } from 'react';
 import AdSlot from '../../components/AdSlot';
 import { PlayIcon } from '../../components/Icons';
 import PortalLayout from '../../components/PortalLayout';
-import type { Article, PhotoGallery, Poll, SharedProps, VideoItem } from '../../types';
+import type {
+    Article,
+    Category,
+    PhotoGallery,
+    Poll,
+    SharedProps,
+    VideoItem,
+} from '../../types';
+
+interface CategorySection {
+    category: Category;
+    articles: Article[];
+}
+
+interface PaginationMeta {
+    page: number;
+    per_page: number;
+    total: number;
+    last_page: number;
+}
 
 interface Props {
     leadArticle: Article | null;
@@ -11,6 +30,9 @@ interface Props {
     latestArticles: Article[];
     mostReadArticles: Article[];
     opinionArticles: Article[];
+    categorySections: CategorySection[];
+    moreArticles: Article[];
+    morePagination: PaginationMeta;
     videos: VideoItem[];
     photos: PhotoGallery[];
     activePoll: Poll | null;
@@ -23,6 +45,9 @@ export default function Home({
     latestArticles,
     mostReadArticles,
     opinionArticles,
+    categorySections = [],
+    moreArticles = [],
+    morePagination = { page: 1, per_page: 9, total: 0, last_page: 1 },
     videos,
     photos,
     activePoll,
@@ -33,11 +58,6 @@ export default function Home({
     const [sidebarTab, setSidebarTab] = useState<'latest' | 'most_read'>('latest');
     const [selectedChoice, setSelectedChoice] = useState<'a' | 'b' | 'c'>('a');
 
-    const excludedIds = new Set<number>([
-        ...(leadArticle ? [leadArticle.id] : []),
-        ...secondaryArticles.map((a) => a.id),
-    ]);
-    const gridArticles = latestArticles.filter((a) => !excludedIds.has(a.id));
     const sidebarList = sidebarTab === 'latest' ? latestArticles.slice(0, 7) : mostReadArticles;
 
     const totalVotes = activePoll
@@ -404,16 +424,100 @@ export default function Home({
                 </section>
             )}
 
-            {/* More News Grid */}
-            {gridArticles.length > 0 && (
-                <section className="pt-4">
+            {/* Multiple Category Sections (Prothom Alo Broadsheet Desk Sections) */}
+            {categorySections.length > 0 && (
+                <section className="my-10 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+                    {categorySections.map((section) => {
+                        const [first, ...rest] = section.articles;
+                        if (!first) return null;
+                        return (
+                            <div
+                                key={section.category.id}
+                                className="flex flex-col border-t-2 border-zinc-900 pt-4"
+                            >
+                                <div className="mb-4 flex items-center justify-between border-b border-zinc-200 pb-2">
+                                    <h2 className="font-serif text-xl font-bold text-[#111111]">
+                                        <Link
+                                            href={`/category/${section.category.slug}`}
+                                            className="hover:text-[#D60000]"
+                                        >
+                                            {isEn
+                                                ? section.category.name
+                                                : section.category.name_bn}
+                                        </Link>
+                                    </h2>
+                                    <Link
+                                        href={`/category/${section.category.slug}`}
+                                        className="text-xs font-semibold text-[#D60000] hover:underline"
+                                    >
+                                        {isEn ? 'More →' : 'আরও →'}
+                                    </Link>
+                                </div>
+
+                                <Link
+                                    href={`/news/${first.slug}`}
+                                    className="group block border-b border-zinc-200 pb-4"
+                                >
+                                    {first.featured_image && (
+                                        <div className="mb-2.5 overflow-hidden bg-zinc-100">
+                                            <img
+                                                src={first.featured_image}
+                                                alt={first.title}
+                                                className="h-44 w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+                                            />
+                                        </div>
+                                    )}
+                                    <h3 className="font-serif text-lg font-bold leading-snug text-zinc-900 group-hover:text-[#D60000]">
+                                        {first.title}
+                                    </h3>
+                                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-zinc-600">
+                                        {first.summary}
+                                    </p>
+                                </Link>
+
+                                {rest.length > 0 && (
+                                    <div className="divide-y divide-zinc-100 pt-1">
+                                        {rest.map((item) => (
+                                            <Link
+                                                key={item.id}
+                                                href={`/news/${item.slug}`}
+                                                className="group flex items-start gap-3 py-3"
+                                            >
+                                                {item.featured_image && (
+                                                    <img
+                                                        src={item.featured_image}
+                                                        alt={item.title}
+                                                        className="h-14 w-20 shrink-0 object-cover bg-zinc-100"
+                                                    />
+                                                )}
+                                                <h4 className="font-serif text-sm font-semibold leading-snug text-zinc-900 group-hover:text-[#D60000]">
+                                                    {item.title}
+                                                </h4>
+                                            </Link>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    })}
+                </section>
+            )}
+
+            {/* More News Grid with Pagination */}
+            {moreArticles.length > 0 && (
+                <section id="more-news" className="pt-4">
                     <div className="mb-5 flex items-center justify-between border-b-2 border-zinc-900 pb-2">
                         <h2 className="font-serif text-xl font-bold text-[#111111]">
                             {isEn ? 'More News' : 'আরও সংবাদ'}
                         </h2>
+                        <span className="text-xs font-medium text-zinc-500">
+                            {isEn
+                                ? `Page ${morePagination.page} of ${morePagination.last_page} (${morePagination.total} stories)`
+                                : `পৃষ্ঠা ${morePagination.page} / ${morePagination.last_page} (${morePagination.total}টি সংবাদ)`}
+                        </span>
                     </div>
                     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {gridArticles.map((article) => (
+                        {moreArticles.map((article) => (
                             <article
                                 key={article.id}
                                 className="group border-b border-zinc-200 pb-5"
@@ -443,6 +547,66 @@ export default function Home({
                             </article>
                         ))}
                     </div>
+
+                    {morePagination.last_page > 1 && (
+                        <nav
+                            aria-label="More News Pagination"
+                            className="mt-8 flex flex-wrap items-center justify-center gap-2"
+                        >
+                            {morePagination.page > 1 ? (
+                                <Link
+                                    href={`/?page=${morePagination.page - 1}#more-news`}
+                                    preserveScroll
+                                    className="rounded border border-zinc-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 hover:border-[#D60000] hover:text-[#D60000]"
+                                >
+                                    {isEn ? '← Previous' : '← পূর্ববর্তী'}
+                                </Link>
+                            ) : (
+                                <span className="rounded border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-xs font-semibold text-zinc-400">
+                                    {isEn ? '← Previous' : '← পূর্ববর্তী'}
+                                </span>
+                            )}
+
+                            {Array.from(
+                                { length: morePagination.last_page },
+                                (_, idx) => idx + 1,
+                            ).map((pageNum) => {
+                                const active = pageNum === morePagination.page;
+                                return (
+                                    <Link
+                                        key={pageNum}
+                                        href={
+                                            pageNum === 1
+                                                ? '/#more-news'
+                                                : `/?page=${pageNum}#more-news`
+                                        }
+                                        preserveScroll
+                                        className={`rounded border px-3 py-1.5 text-xs font-bold transition ${
+                                            active
+                                                ? 'border-[#D60000] bg-[#D60000] text-white'
+                                                : 'border-zinc-300 bg-white text-zinc-700 hover:border-[#D60000] hover:text-[#D60000]'
+                                        }`}
+                                    >
+                                        {pageNum}
+                                    </Link>
+                                );
+                            })}
+
+                            {morePagination.page < morePagination.last_page ? (
+                                <Link
+                                    href={`/?page=${morePagination.page + 1}#more-news`}
+                                    preserveScroll
+                                    className="rounded border border-zinc-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 hover:border-[#D60000] hover:text-[#D60000]"
+                                >
+                                    {isEn ? 'Next →' : 'পরবর্তী →'}
+                                </Link>
+                            ) : (
+                                <span className="rounded border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-xs font-semibold text-zinc-400">
+                                    {isEn ? 'Next →' : 'পরবর্তী →'}
+                                </span>
+                            )}
+                        </nav>
+                    )}
                 </section>
             )}
 
