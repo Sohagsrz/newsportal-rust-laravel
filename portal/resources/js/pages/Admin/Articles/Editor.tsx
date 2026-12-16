@@ -1,6 +1,6 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
-import AdminLayout, { StatusBadge, usePermission } from '../../../components/AdminLayout';
+import AdminLayout, { StatusBadge, useAdminUrl, usePermission } from '../../../components/AdminLayout';
 import ImageUploader, { uploadImageFile } from '../../../components/ImageUploader';
 import RichBody from '../../../components/RichBody';
 import type { Article, Category, Tag } from '../../../types';
@@ -13,6 +13,7 @@ interface Props {
 
 export default function ArticleEditor({ article, categories, tags }: Props) {
     const { can } = usePermission();
+    const adminUrl = useAdminUrl();
     const [note, setNote] = useState('');
     const [viewMode, setViewMode] = useState<'write' | 'split' | 'preview'>('split');
     const [activeTab, setActiveTab] = useState<'story' | 'media' | 'seo'>('story');
@@ -50,9 +51,9 @@ export default function ArticleEditor({ article, categories, tags }: Props) {
 
     const saveStory = () => {
         if (article) {
-            put(`/admin/articles/${article.slug}`);
+            put(adminUrl(`/articles/${article.slug}`));
         } else {
-            post('/admin/articles');
+            post(adminUrl('/articles'));
         }
     };
 
@@ -100,7 +101,7 @@ export default function ArticleEditor({ article, categories, tags }: Props) {
 
     const transition = (status: string) => {
         if (!article) return;
-        router.post(`/admin/articles/${article.slug}/workflow`, { status, note });
+        router.post(adminUrl(`/articles/${article.slug}/workflow`), { status, note });
     };
 
     return (
@@ -380,7 +381,7 @@ export default function ArticleEditor({ article, categories, tags }: Props) {
                                             const file = e.target.files?.[0];
                                             if (!file) return;
                                             try {
-                                                const url = await uploadImageFile(file);
+                                                const url = await uploadImageFile(file, adminUrl());
                                                 insertFormat('\n\n![ছবির ক্যাপশন](', ')', url);
                                             } catch {
                                                 // ignore

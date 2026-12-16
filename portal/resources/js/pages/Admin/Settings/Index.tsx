@@ -1,11 +1,12 @@
 import { Head, useForm } from '@inertiajs/react';
-import AdminLayout from '../../../components/AdminLayout';
+import AdminLayout, { useAdminUrl } from '../../../components/AdminLayout';
 
 interface Props {
     settings: Record<string, string>;
 }
 
 export default function SettingsIndex({ settings }: Props) {
+    const adminUrl = useAdminUrl();
     const { data, setData, post, processing } = useForm({
         default_locale: settings.default_locale ?? 'bn',
         enabled_locales: settings.enabled_locales ?? 'bn,en',
@@ -18,7 +19,7 @@ export default function SettingsIndex({ settings }: Props) {
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
-        post('/admin/settings');
+        post(adminUrl('/settings'));
     };
 
     return (

@@ -1,6 +1,6 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
-import AdminLayout from '../../../components/AdminLayout';
+import AdminLayout, { useAdminUrl } from '../../../components/AdminLayout';
 import ImageUploader from '../../../components/ImageUploader';
 import type { VideoItem } from '../../../types';
 
@@ -10,6 +10,7 @@ interface Props {
 
 export default function VideosIndex({ videos }: Props) {
     const [editing, setEditing] = useState<VideoItem | null>(null);
+    const adminUrl = useAdminUrl();
 
     const { data, setData, post, put, reset, processing } = useForm({
         title: '',
@@ -42,19 +43,19 @@ export default function VideosIndex({ videos }: Props) {
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
         if (editing) {
-            put(`/admin/videos/${editing.id}`, {
+            put(adminUrl(`/videos/${editing.id}`), {
                 onSuccess: () => {
                     setEditing(null);
                     reset();
                 },
             });
         } else {
-            post('/admin/videos', { onSuccess: () => reset() });
+            post(adminUrl('/videos'), { onSuccess: () => reset() });
         }
     };
 
     const toggleActive = (v: VideoItem) => {
-        router.put(`/admin/videos/${v.id}`, {
+        router.put(adminUrl(`/videos/${v.id}`), {
             title: v.title,
             title_en: v.title_en ?? '',
             video_url: v.video_url,
@@ -218,7 +219,7 @@ export default function VideosIndex({ videos }: Props) {
                                 </button>
                                 <button
                                     type="button"
-                                    onClick={() => router.delete(`/admin/videos/${v.id}`)}
+                                    onClick={() => router.delete(adminUrl(`/videos/${v.id}`))}
                                     className="cursor-pointer text-rose-600 hover:underline"
                                 >
                                     Delete

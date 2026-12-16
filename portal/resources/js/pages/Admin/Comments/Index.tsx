@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import AdminLayout from '../../../components/AdminLayout';
+import AdminLayout, { useAdminUrl } from '../../../components/AdminLayout';
 import type { Comment } from '../../../types';
 
 interface Props {
@@ -7,8 +7,9 @@ interface Props {
 }
 
 export default function CommentsIndex({ comments }: Props) {
+    const adminUrl = useAdminUrl();
     const moderate = (id: number, status: string) => {
-        router.put(`/admin/comments/${id}`, { status });
+        router.put(adminUrl(`/comments/${id}`), { status });
     };
 
     return (
@@ -83,7 +84,7 @@ export default function CommentsIndex({ comments }: Props) {
                                             <button
                                                 type="button"
                                                 onClick={() =>
-                                                    router.delete(`/admin/comments/${c.id}`)
+                                                    router.delete(adminUrl(`/comments/${c.id}`))
                                                 }
                                                 className="cursor-pointer text-rose-600 hover:underline"
                                             >

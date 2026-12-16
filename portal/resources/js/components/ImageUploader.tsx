@@ -1,4 +1,6 @@
+import { usePage } from '@inertiajs/react';
 import { useRef, useState } from 'react';
+import type { SharedProps } from '../types';
 
 function getXsrfToken(): string {
     if (typeof document === 'undefined') return '';
@@ -6,11 +8,11 @@ function getXsrfToken(): string {
     return match ? decodeURIComponent(match[1]) : '';
 }
 
-export async function uploadImageFile(file: File): Promise<string> {
+export async function uploadImageFile(file: File, adminBase = '/admin'): Promise<string> {
     const formData = new FormData();
     formData.append('file', file);
 
-    const res = await fetch('/admin/uploads', {
+    const res = await fetch(`${adminBase}/uploads`, {
         method: 'POST',
         headers: {
             Accept: 'application/json',
@@ -37,6 +39,7 @@ export default function ImageUploader({
     onUploaded: (url: string) => void;
     className?: string;
 }) {
+    const { adminPath } = usePage<SharedProps>().props;
     const inputRef = useRef<HTMLInputElement | null>(null);
     const [uploading, setUploading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -48,7 +51,7 @@ export default function ImageUploader({
         setUploading(true);
         setError(null);
         try {
-            const url = await uploadImageFile(file);
+            const url = await uploadImageFile(file, adminPath ?? '/admin');
             onUploaded(url);
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Upload failed');

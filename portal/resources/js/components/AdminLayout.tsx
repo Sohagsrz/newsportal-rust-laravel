@@ -3,6 +3,12 @@ import { useState, type ReactNode } from 'react';
 import type { SharedProps } from '../types';
 import { CloseIcon, MenuIcon } from './Icons';
 
+export function useAdminUrl() {
+    const { adminPath } = usePage<SharedProps>().props;
+    const base = adminPath ?? '/admin';
+    return (sub = '') => (sub ? `${base}${sub.startsWith('/') ? sub : `/${sub}`}` : base);
+}
+
 export function usePermission() {
     const { auth } = usePage<SharedProps>().props;
     const can = (perm: string) =>
@@ -51,24 +57,25 @@ export default function AdminLayout({
 }) {
     const { auth, status } = usePage<SharedProps>().props;
     const { can } = usePermission();
+    const adminUrl = useAdminUrl();
     const [mobileOpen, setMobileOpen] = useState(false);
 
     const navItems = [
-        { label: 'Dashboard', href: '/admin', show: true },
-        { label: 'Articles', href: '/admin/articles', show: true },
-        { label: 'Homepage Curation', href: '/admin/curation', show: can('curation.manage') },
-        { label: 'Menu Builder', href: '/admin/menus', show: can('curation.manage') || can('categories.manage') },
-        { label: 'Breaking News', href: '/admin/breaking', show: can('breaking.manage') },
-        { label: 'Videos', href: '/admin/videos', show: can('curation.manage') || can('articles.publish') },
-        { label: 'Photo Gallery', href: '/admin/photos', show: can('curation.manage') || can('articles.publish') },
-        { label: 'Reader Polls', href: '/admin/polls', show: can('curation.manage') || can('articles.publish') },
-        { label: 'Ads Manager', href: '/admin/ads', show: can('curation.manage') || can('users.manage') },
-        { label: 'Categories', href: '/admin/categories', show: can('categories.manage') },
-        { label: 'Comments', href: '/admin/comments', show: can('articles.review') || can('articles.publish') },
-        { label: 'Site & Languages', href: '/admin/settings', show: can('users.manage') || can('curation.manage') },
-        { label: 'Staff & Users', href: '/admin/users', show: can('users.manage') },
-        { label: 'Roles & RBAC', href: '/admin/roles', show: can('roles.manage') },
-        { label: 'Audit Logs', href: '/admin/audit-logs', show: can('audit.view') },
+        { label: 'Dashboard', href: adminUrl(), show: true },
+        { label: 'Articles', href: adminUrl('/articles'), show: true },
+        { label: 'Homepage Curation', href: adminUrl('/curation'), show: can('curation.manage') },
+        { label: 'Menu Builder', href: adminUrl('/menus'), show: can('curation.manage') || can('categories.manage') },
+        { label: 'Breaking News', href: adminUrl('/breaking'), show: can('breaking.manage') },
+        { label: 'Videos', href: adminUrl('/videos'), show: can('curation.manage') || can('articles.publish') },
+        { label: 'Photo Gallery', href: adminUrl('/photos'), show: can('curation.manage') || can('articles.publish') },
+        { label: 'Reader Polls', href: adminUrl('/polls'), show: can('curation.manage') || can('articles.publish') },
+        { label: 'Ads Manager', href: adminUrl('/ads'), show: can('curation.manage') || can('users.manage') },
+        { label: 'Categories', href: adminUrl('/categories'), show: can('categories.manage') },
+        { label: 'Comments', href: adminUrl('/comments'), show: can('articles.review') || can('articles.publish') },
+        { label: 'Site & Languages', href: adminUrl('/settings'), show: can('users.manage') || can('curation.manage') },
+        { label: 'Staff & Users', href: adminUrl('/users'), show: can('users.manage') },
+        { label: 'Roles & RBAC', href: adminUrl('/roles'), show: can('roles.manage') },
+        { label: 'Audit Logs', href: adminUrl('/audit-logs'), show: can('audit.view') },
     ].filter((item) => item.show);
 
     return (
@@ -76,7 +83,7 @@ export default function AdminLayout({
             <div className="flex min-h-screen">
                 <aside className="hidden w-64 shrink-0 flex-col border-r border-zinc-200 bg-white lg:flex">
                     <div className="border-b border-zinc-200 px-5 py-4">
-                        <Link href="/admin" className="flex items-center gap-2.5">
+                        <Link href={adminUrl()} className="flex items-center gap-2.5">
                             <span className="inline-flex h-8 w-8 items-center justify-center rounded bg-[#D60000] font-serif text-lg font-bold text-white">
                                 B
                             </span>
@@ -96,7 +103,7 @@ export default function AdminLayout({
                             const active =
                                 typeof window !== 'undefined' &&
                                 (window.location.pathname === item.href ||
-                                    (item.href !== '/admin' &&
+                                    (item.href !== adminUrl() &&
                                         window.location.pathname.startsWith(item.href)));
                             return (
                                 <Link

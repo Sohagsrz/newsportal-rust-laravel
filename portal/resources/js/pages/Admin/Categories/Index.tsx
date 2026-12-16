@@ -1,6 +1,6 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
-import AdminLayout from '../../../components/AdminLayout';
+import AdminLayout, { useAdminUrl } from '../../../components/AdminLayout';
 import type { Category } from '../../../types';
 
 interface Props {
@@ -9,6 +9,7 @@ interface Props {
 
 export default function CategoriesIndex({ categories }: Props) {
     const [editing, setEditing] = useState<Category | null>(null);
+    const adminUrl = useAdminUrl();
 
     const { data, setData, post, put, reset, processing } = useForm({
         name: '',
@@ -39,14 +40,14 @@ export default function CategoriesIndex({ categories }: Props) {
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
         if (editing) {
-            put(`/admin/categories/${editing.slug}`, {
+            put(adminUrl(`/categories/${editing.slug}`), {
                 onSuccess: () => {
                     setEditing(null);
                     reset();
                 },
             });
         } else {
-            post('/admin/categories', { onSuccess: () => reset() });
+            post(adminUrl('/categories'), { onSuccess: () => reset() });
         }
     };
 
@@ -183,7 +184,7 @@ export default function CategoriesIndex({ categories }: Props) {
                                                 type="button"
                                                 onClick={() => {
                                                     if (confirm(`Delete ${cat.name}?`)) {
-                                                        router.delete(`/admin/categories/${cat.slug}`);
+                                                        router.delete(adminUrl(`/categories/${cat.slug}`));
                                                     }
                                                 }}
                                                 className="cursor-pointer text-rose-600 hover:underline"

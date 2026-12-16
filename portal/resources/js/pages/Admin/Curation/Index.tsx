@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import AdminLayout from '../../../components/AdminLayout';
+import AdminLayout, { useAdminUrl } from '../../../components/AdminLayout';
 import type { Article, HomepageSlot } from '../../../types';
 
 interface Props {
@@ -16,13 +16,14 @@ const SLOT_DEFINITIONS = [
 ];
 
 export default function CurationIndex({ slots, publishedArticles }: Props) {
+    const adminUrl = useAdminUrl();
     const getSlotArticleId = (section: string, pos: number) => {
         const found = slots.find((s) => s.section_key === section && s.slot_position === pos);
         return found?.article_id ?? publishedArticles[0]?.id ?? 0;
     };
 
     const updateSlot = (section_key: string, slot_position: number, article_id: number) => {
-        router.post('/admin/curation', { section_key, slot_position, article_id });
+        router.post(adminUrl('/curation'), { section_key, slot_position, article_id });
     };
 
     return (

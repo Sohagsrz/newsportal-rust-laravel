@@ -1,6 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
-import AdminLayout, { StatusBadge, usePermission } from '../../../components/AdminLayout';
+import AdminLayout, { StatusBadge, useAdminUrl, usePermission } from '../../../components/AdminLayout';
 import type { Article } from '../../../types';
 
 interface Props {
@@ -24,14 +24,15 @@ const STATUS_TABS = [
 export default function ArticlesIndex({ articles, filters }: Props) {
     const [q, setQ] = useState(filters.q);
     const { can } = usePermission();
+    const adminUrl = useAdminUrl();
 
     const applyFilter = (status: string, search: string) => {
-        router.get('/admin/articles', { status, q: search }, { preserveState: true });
+        router.get(adminUrl('/articles'), { status, q: search }, { preserveState: true });
     };
 
     const handleDelete = (slug: string, title: string) => {
         if (confirm(`Delete "${title}"?`)) {
-            router.delete(`/admin/articles/${slug}`);
+            router.delete(adminUrl(`/articles/${slug}`));
         }
     };
 
@@ -41,7 +42,7 @@ export default function ArticlesIndex({ articles, filters }: Props) {
             actions={
                 can('articles.create') && (
                     <Link
-                        href="/admin/articles/create"
+                        href={adminUrl('/articles/create')}
                         className="rounded-md bg-[#D60000] px-4 py-2 text-xs font-semibold text-white hover:bg-[#A80000]"
                     >
                         + Compose Story
@@ -109,7 +110,7 @@ export default function ArticlesIndex({ articles, filters }: Props) {
                             <tr key={article.id} className="hover:bg-zinc-50/70">
                                 <td className="px-4 py-3">
                                     <Link
-                                        href={`/admin/articles/${article.slug}/edit`}
+                                        href={adminUrl(`/articles/${article.slug}/edit`)}
                                         className="font-serif font-semibold text-zinc-900 hover:text-[#D60000]"
                                     >
                                         {article.title}
@@ -131,7 +132,7 @@ export default function ArticlesIndex({ articles, filters }: Props) {
                                 <td className="px-4 py-3 text-right">
                                     <div className="inline-flex items-center gap-3 text-xs font-medium">
                                         <Link
-                                            href={`/admin/articles/${article.slug}/edit`}
+                                            href={adminUrl(`/articles/${article.slug}/edit`)}
                                             className="text-zinc-700 hover:text-[#D60000]"
                                         >
                                             Edit

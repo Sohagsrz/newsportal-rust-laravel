@@ -1,5 +1,5 @@
 import { Head, router, useForm } from '@inertiajs/react';
-import AdminLayout from '../../../components/AdminLayout';
+import AdminLayout, { useAdminUrl } from '../../../components/AdminLayout';
 import type { Role, User } from '../../../types';
 
 interface Props {
@@ -8,6 +8,7 @@ interface Props {
 }
 
 export default function UsersIndex({ users, roles }: Props) {
+    const adminUrl = useAdminUrl();
     const { data, setData, post, reset, processing } = useForm({
         name: '',
         email: '',
@@ -18,11 +19,11 @@ export default function UsersIndex({ users, roles }: Props) {
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
-        post('/admin/users', { onSuccess: () => reset() });
+        post(adminUrl('/users'), { onSuccess: () => reset() });
     };
 
     const updateRole = (user: User, roleId: number) => {
-        router.put(`/admin/users/${user.id}`, {
+        router.put(adminUrl(`/users/${user.id}`), {
             role_id: roleId,
             designation: user.designation ?? '',
             is_active: user.is_active,

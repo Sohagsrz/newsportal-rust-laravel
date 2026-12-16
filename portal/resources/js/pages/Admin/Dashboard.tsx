@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import AdminLayout, { StatusBadge } from '../../components/AdminLayout';
+import AdminLayout, { StatusBadge, useAdminUrl } from '../../components/AdminLayout';
 import type { Article, AuditLog } from '../../types';
 
 interface Props {
@@ -21,6 +21,7 @@ export default function Dashboard({
     recentArticles,
     recentLogs,
 }: Props) {
+    const adminUrl = useAdminUrl();
     const cards = [
         { label: 'Published Stories', value: stats.published, accent: 'text-emerald-700' },
         { label: 'Pending Review', value: stats.pending, accent: 'text-amber-700' },
@@ -34,7 +35,7 @@ export default function Dashboard({
             title="Newsroom Dashboard"
             actions={
                 <Link
-                    href="/admin/articles/create"
+                    href={adminUrl('/articles/create')}
                     className="rounded-md bg-[#D60000] px-4 py-2 text-xs font-semibold text-white hover:bg-[#A80000]"
                 >
                     + New Article
@@ -63,7 +64,7 @@ export default function Dashboard({
                                 Pending Desk Review
                             </h2>
                             <Link
-                                href="/admin/articles?status=pending_review"
+                                href={adminUrl('/articles?status=pending_review')}
                                 className="text-xs font-medium text-[#D60000] hover:underline"
                             >
                                 View queue →
@@ -83,7 +84,7 @@ export default function Dashboard({
                                     >
                                         <div className="min-w-0">
                                             <Link
-                                                href={`/admin/articles/${article.slug}/edit`}
+                                                href={adminUrl(`/articles/${article.slug}/edit`)}
                                                 className="block truncate font-serif text-base font-semibold text-zinc-900 hover:text-[#D60000]"
                                             >
                                                 {article.title}
@@ -94,7 +95,7 @@ export default function Dashboard({
                                             </div>
                                         </div>
                                         <Link
-                                            href={`/admin/articles/${article.slug}/edit`}
+                                            href={adminUrl(`/articles/${article.slug}/edit`)}
                                             className="shrink-0 rounded border border-zinc-300 px-3 py-1 text-xs font-medium text-zinc-700 hover:border-[#D60000] hover:text-[#D60000]"
                                         >
                                             Review
@@ -117,7 +118,7 @@ export default function Dashboard({
                                 >
                                     <div className="min-w-0">
                                         <Link
-                                            href={`/admin/articles/${article.slug}/edit`}
+                                            href={adminUrl(`/articles/${article.slug}/edit`)}
                                             className="block truncate font-medium text-zinc-900 hover:text-[#D60000]"
                                         >
                                             {article.title}

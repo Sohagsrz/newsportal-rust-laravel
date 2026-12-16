@@ -155,7 +155,7 @@ pub async fn rss() -> laravel::Result<Response> {
 pub async fn robots() -> Response {
     let base_url = laravel::config().app.url.trim_end_matches('/').to_string();
     let body = format!(
-        "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /login\n\nSitemap: {base_url}/sitemap.xml\n"
+        "User-agent: *\nAllow: /\nDisallow: /login\nDisallow: /register\n\nSitemap: {base_url}/sitemap.xml\n"
     );
 
     Response::new(body).with_header("content-type", "text/plain; charset=utf-8")

@@ -3,6 +3,18 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{admin, ads, auth, comments, locale, polls, portal, seo};
 
+pub fn admin_path() -> String {
+    let raw = std::env::var("ADMIN_PATH").unwrap_or_else(|_| "/admin".to_string());
+    let trimmed = raw.trim().trim_end_matches('/');
+    if trimmed.is_empty() {
+        "/admin".to_string()
+    } else if trimmed.starts_with('/') {
+        trimmed.to_string()
+    } else {
+        format!("/{trimmed}")
+    }
+}
+
 pub fn routes(route: &mut Router) {
     // Public News Portal
     route.get("/", portal::home);
@@ -39,9 +51,10 @@ pub fn routes(route: &mut Router) {
         route.delete("/comments/{comment}", comments::destroy);
     });
 
-    // RBAC-Protected Newsroom Admin Panel
+    // RBAC-Protected Newsroom Admin Panel (secret configurable prefix)
+    let admin_prefix = admin_path();
     route.middleware(Authenticate)
-        .prefix("/admin")
+        .prefix(&admin_prefix)
         .group(|route| {
             route.get("/", admin::dashboard::show);
 

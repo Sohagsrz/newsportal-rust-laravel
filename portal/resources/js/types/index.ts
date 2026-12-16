@@ -196,6 +196,7 @@ export interface SharedProps {
     activeAds: Ad[];
     siteSettings: Record<string, string>;
     locale: 'bn' | 'en';
+    adminPath: string | null;
     status: string | null;
     [key: string]: unknown;
 }

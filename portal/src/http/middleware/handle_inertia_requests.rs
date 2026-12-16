@@ -12,10 +12,18 @@ impl inertia::Middleware for HandleInertiaRequests {
     async fn share(&self, request: &Request) -> laravel::Result<Props> {
         let user: Option<User> = request.user().await?;
 
-        let (roles, permissions) = if let Some(ref u) = user {
-            (u.role_slugs().await?, u.permission_slugs().await?)
+        let (roles, permissions, admin_path) = if let Some(ref u) = user {
+            let roles = u.role_slugs().await?;
+            let perms = u.permission_slugs().await?;
+            let is_staff = roles.iter().any(|r| r != "reader");
+            let path = if is_staff {
+                Some(crate::routes::web::admin_path())
+            } else {
+                None
+            };
+            (roles, perms, path)
         } else {
-            (Vec::new(), Vec::new())
+            (Vec::new(), Vec::new(), None)
         };
 
         let categories = Category::query()
@@ -82,6 +90,7 @@ impl inertia::Middleware for HandleInertiaRequests {
             activeAds => active_ads,
             siteSettings => site_settings,
             locale => locale,
+            adminPath => admin_path,
             status => request.session().ok().and_then(|session| session.get::<String>("status")),
         })
     }

@@ -1,6 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import { useState } from 'react';
-import AdminLayout from '../../../components/AdminLayout';
+import AdminLayout, { useAdminUrl } from '../../../components/AdminLayout';
 import type { Permission, Role } from '../../../types';
 
 interface Props {
@@ -9,6 +9,7 @@ interface Props {
 }
 
 export default function RolesIndex({ roles, permissions }: Props) {
+    const adminUrl = useAdminUrl();
     const [selectedMap, setSelectedMap] = useState<Record<number, number[]>>(() => {
         const init: Record<number, number[]> = {};
         for (const role of roles) {
@@ -28,7 +29,7 @@ export default function RolesIndex({ roles, permissions }: Props) {
     };
 
     const saveRole = (roleId: number) => {
-        router.put(`/admin/roles/${roleId}`, {
+        router.put(adminUrl(`/roles/${roleId}`), {
             permission_ids: selectedMap[roleId] ?? [],
         });
     };

@@ -1,6 +1,6 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
-import AdminLayout from '../../../components/AdminLayout';
+import AdminLayout, { useAdminUrl } from '../../../components/AdminLayout';
 import { ChevronDownIcon, ChevronUpIcon, GripVerticalIcon } from '../../../components/Icons';
 import type { Category, MenuItem } from '../../../types';
 
@@ -13,6 +13,7 @@ export default function MenusIndex({ items, categories }: Props) {
     const [ordered, setOrdered] = useState<MenuItem[]>(items);
     const [draggedId, setDraggedId] = useState<number | null>(null);
     const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
+    const adminUrl = useAdminUrl();
 
     useEffect(() => {
         setOrdered(items);
@@ -49,14 +50,14 @@ export default function MenusIndex({ items, categories }: Props) {
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
         if (editingItem) {
-            put(`/admin/menus/${editingItem.id}`, {
+            put(adminUrl(`/menus/${editingItem.id}`), {
                 onSuccess: () => {
                     setEditingItem(null);
                     reset();
                 },
             });
         } else {
-            post('/admin/menus', { onSuccess: () => reset() });
+            post(adminUrl('/menus'), { onSuccess: () => reset() });
         }
     };
 
@@ -75,7 +76,7 @@ export default function MenusIndex({ items, categories }: Props) {
     const persistOrder = (nextList: MenuItem[]) => {
         setOrdered(nextList);
         router.post(
-            '/admin/menus/reorder',
+            adminUrl('/menus/reorder'),
             { ids: nextList.map((i) => i.id) },
             { preserveScroll: true },
         );
@@ -104,7 +105,7 @@ export default function MenusIndex({ items, categories }: Props) {
     };
 
     const toggleActive = (item: MenuItem) => {
-        router.put(`/admin/menus/${item.id}`, {
+        router.put(adminUrl(`/menus/${item.id}`), {
             location: item.location,
             label_bn: item.label_bn,
             label_en: item.label_en,
@@ -334,7 +335,7 @@ export default function MenusIndex({ items, categories }: Props) {
                                             <button
                                                 type="button"
                                                 onClick={() =>
-                                                    router.delete(`/admin/menus/${item.id}`)
+                                                    router.delete(adminUrl(`/menus/${item.id}`))
                                                 }
                                                 className="cursor-pointer text-rose-600 hover:underline"
                                             >

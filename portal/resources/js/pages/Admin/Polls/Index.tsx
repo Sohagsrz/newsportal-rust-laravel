@@ -1,6 +1,6 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
-import AdminLayout from '../../../components/AdminLayout';
+import AdminLayout, { useAdminUrl } from '../../../components/AdminLayout';
 import type { Poll } from '../../../types';
 
 interface Props {
@@ -9,6 +9,7 @@ interface Props {
 
 export default function PollsIndex({ polls }: Props) {
     const [editing, setEditing] = useState<Poll | null>(null);
+    const adminUrl = useAdminUrl();
 
     const { data, setData, post, put, reset, processing } = useForm({
         question: '',
@@ -39,19 +40,19 @@ export default function PollsIndex({ polls }: Props) {
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
         if (editing) {
-            put(`/admin/polls/${editing.id}`, {
+            put(adminUrl(`/polls/${editing.id}`), {
                 onSuccess: () => {
                     setEditing(null);
                     reset();
                 },
             });
         } else {
-            post('/admin/polls', { onSuccess: () => reset() });
+            post(adminUrl('/polls'), { onSuccess: () => reset() });
         }
     };
 
     const toggleActive = (p: Poll) => {
-        router.put(`/admin/polls/${p.id}`, {
+        router.put(adminUrl(`/polls/${p.id}`), {
             question: p.question,
             question_en: p.question_en ?? '',
             option_a: p.option_a,
@@ -202,7 +203,7 @@ export default function PollsIndex({ polls }: Props) {
                                         </button>
                                         <button
                                             type="button"
-                                            onClick={() => router.delete(`/admin/polls/${p.id}`)}
+                                            onClick={() => router.delete(adminUrl(`/polls/${p.id}`))}
                                             className="cursor-pointer text-rose-600 hover:underline"
                                         >
                                             Delete

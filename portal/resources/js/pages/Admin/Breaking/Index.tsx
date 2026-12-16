@@ -1,6 +1,6 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
-import AdminLayout from '../../../components/AdminLayout';
+import AdminLayout, { useAdminUrl } from '../../../components/AdminLayout';
 import type { Article, BreakingNews } from '../../../types';
 
 interface Props {
@@ -10,6 +10,7 @@ interface Props {
 
 export default function BreakingIndex({ items, articles }: Props) {
     const [editing, setEditing] = useState<BreakingNews | null>(null);
+    const adminUrl = useAdminUrl();
 
     const { data, setData, reset, processing } = useForm({
         headline: '',
@@ -43,21 +44,21 @@ export default function BreakingIndex({ items, articles }: Props) {
         };
 
         if (editing) {
-            router.put(`/admin/breaking/${editing.id}`, payload, {
+            router.put(adminUrl(`/breaking/${editing.id}`), payload, {
                 onSuccess: () => {
                     setEditing(null);
                     reset();
                 },
             });
         } else {
-            router.post('/admin/breaking', payload, {
+            router.post(adminUrl('/breaking'), payload, {
                 onSuccess: () => reset(),
             });
         }
     };
 
     const toggleActive = (item: BreakingNews) => {
-        router.put(`/admin/breaking/${item.id}`, {
+        router.put(adminUrl(`/breaking/${item.id}`), {
             headline: item.headline,
             article_id: item.article_id,
             priority: item.priority,
@@ -173,7 +174,7 @@ export default function BreakingIndex({ items, articles }: Props) {
                                 </button>
                                 <button
                                     type="button"
-                                    onClick={() => router.delete(`/admin/breaking/${item.id}`)}
+                                    onClick={() => router.delete(adminUrl(`/breaking/${item.id}`))}
                                     className="cursor-pointer text-rose-600 hover:underline"
                                 >
                                     Delete
