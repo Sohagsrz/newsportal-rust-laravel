@@ -9,37 +9,60 @@ export type AdPlacement =
     | 'article_inline'
     | 'footer_banner';
 
-function HtmlAdRenderer({ html }: { html: string }) {
+function HtmlAdRenderer({ html, routeUrl }: { html: string; routeUrl: string }) {
     const containerRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
         const container = containerRef.current;
         if (!container) return;
 
-        container.innerHTML = html;
+        let cancelled = false;
+        const raf = requestAnimationFrame(() => {
+            if (cancelled) return;
+            container.innerHTML = html;
 
-        // Re-create <script> nodes so both inline JS and external <script src="..."> execute.
-        const scripts = Array.from(container.querySelectorAll('script'));
-        for (const oldScript of scripts) {
-            const newScript = document.createElement('script');
-            for (const attr of Array.from(oldScript.attributes)) {
-                newScript.setAttribute(attr.name, attr.value);
+            // Load external scripts once (e.g. adsbygoogle.js) and re-execute inline scripts
+            // on every Inertia navigation so AdSense / custom JS ads render on new pages.
+            const scripts = Array.from(container.querySelectorAll('script'));
+            for (const oldScript of scripts) {
+                const src = oldScript.getAttribute('src');
+                if (src) {
+                    const alreadyLoaded = Array.from(document.querySelectorAll('script[src]')).some(
+                        (s) => s.getAttribute('src') === src,
+                    );
+                    if (!alreadyLoaded) {
+                        const headScript = document.createElement('script');
+                        for (const attr of Array.from(oldScript.attributes)) {
+                            headScript.setAttribute(attr.name, attr.value);
+                        }
+                        document.head.appendChild(headScript);
+                    }
+                    oldScript.remove();
+                    continue;
+                }
+
+                const newScript = document.createElement('script');
+                for (const attr of Array.from(oldScript.attributes)) {
+                    newScript.setAttribute(attr.name, attr.value);
+                }
+                if (oldScript.textContent) {
+                    newScript.textContent = oldScript.textContent;
+                }
+                oldScript.parentNode?.replaceChild(newScript, oldScript);
             }
-            if (oldScript.textContent) {
-                newScript.textContent = oldScript.textContent;
-            }
-            oldScript.parentNode?.replaceChild(newScript, oldScript);
-        }
+        });
 
         return () => {
+            cancelled = true;
+            cancelAnimationFrame(raf);
             container.innerHTML = '';
         };
-    }, [html]);
+    }, [html, routeUrl]);
 
     return (
         <div
             ref={containerRef}
-            className="overflow-hidden border border-zinc-200 bg-zinc-50 p-2 text-center"
+            className="w-full overflow-hidden border border-zinc-200 bg-zinc-50 p-2 text-center"
         />
     );
 }
@@ -51,16 +74,19 @@ export default function AdSlot({
     placement: AdPlacement;
     className?: string;
 }) {
-    const { activeAds, locale } = usePage<SharedProps>().props;
-    const trackedRef = useRef<number | null>(null);
+    const { props, url } = usePage<SharedProps>();
+    const { activeAds, locale } = props;
+    const trackedRef = useRef<string | null>(null);
 
     const ad = (activeAds ?? []).find((a) => a.placement === placement);
 
     useEffect(() => {
-        if (!ad || trackedRef.current === ad.id) return;
-        trackedRef.current = ad.id;
+        if (!ad) return;
+        const trackKey = `${ad.id}:${url}`;
+        if (trackedRef.current === trackKey) return;
+        trackedRef.current = trackKey;
         void fetch(`/ads/${ad.id}/impression`, { method: 'POST' }).catch(() => {});
-    }, [ad?.id]);
+    }, [ad?.id, url]);
 
     if (!ad) return null;
 
@@ -80,7 +106,11 @@ export default function AdSlot({
             </div>
 
             {ad.ad_type === 'html' && ad.html_code ? (
-                <HtmlAdRenderer html={ad.html_code} />
+                <HtmlAdRenderer
+                    key={`${ad.id}-${url}`}
+                    html={ad.html_code}
+                    routeUrl={url}
+                />
             ) : (
                 ad.image_url && (
                     <a
