@@ -12,6 +12,7 @@ export default function PortalLayout({
     const { auth, categories, breakingNews, menuItems, siteSettings, locale } =
         usePage<SharedProps>().props;
     const [searchOpen, setSearchOpen] = useState(false);
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
 
     const isEn = locale === 'en';
@@ -133,19 +134,74 @@ export default function PortalLayout({
 
             {/* Masthead */}
             <header className="border-b border-zinc-200 bg-white">
-                <div className="mx-auto flex max-w-7xl flex-col items-center px-4 py-5">
+                <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:justify-center sm:py-5">
+                    <button
+                        type="button"
+                        onClick={() => setMobileMenuOpen((v) => !v)}
+                        aria-label="Toggle Menu"
+                        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded border border-zinc-300 text-lg text-zinc-800 hover:border-[#D60000] hover:text-[#D60000] sm:hidden"
+                    >
+                        {mobileMenuOpen ? '✕' : '☰'}
+                    </button>
                     <Link href="/" className="group text-center">
-                        <div className="font-serif text-4xl font-extrabold tracking-tight text-[#111111] sm:text-5xl">
+                        <div className="font-serif text-3xl font-extrabold tracking-tight text-[#111111] sm:text-5xl">
                             Bartayan <span className="text-[#D60000]">News</span>
                         </div>
-                        <div className="mt-1 text-[11px] font-medium tracking-[0.2em] text-zinc-500 uppercase">
-                            {isEn
-                                ? (siteSettings.site_name_bn ?? 'বার্তায়ন নিউজ')
-                                : (siteSettings.site_name_bn ?? 'বার্তায়ন নিউজ')}{' '}
-                            · {tagline}
+                        <div className="mt-1 text-[10px] font-medium tracking-[0.16em] text-zinc-500 uppercase sm:text-[11px] sm:tracking-[0.2em]">
+                            {siteSettings.site_name_bn ?? 'বার্তায়ন নিউজ'} · {tagline}
                         </div>
                     </Link>
+                    <button
+                        type="button"
+                        onClick={() => setSearchOpen((v) => !v)}
+                        aria-label="Toggle Search"
+                        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded border border-zinc-300 text-sm text-zinc-800 hover:border-[#D60000] hover:text-[#D60000] sm:hidden"
+                    >
+                        🔍
+                    </button>
                 </div>
+
+                {/* Mobile Slide-Down Navigation Drawer */}
+                {mobileMenuOpen && (
+                    <div className="border-t border-zinc-200 bg-white px-4 py-4 sm:hidden">
+                        <div className="grid grid-cols-2 gap-2">
+                            {headerMenus.map((item) => {
+                                const isHome = item.url === '/' && !activeCategorySlug;
+                                const isCat =
+                                    activeCategorySlug &&
+                                    item.url === `/category/${activeCategorySlug}`;
+                                const active = isHome || isCat;
+                                const label = isEn ? item.label_en : item.label_bn;
+
+                                return item.open_in_new_tab ? (
+                                    <a
+                                        key={item.id}
+                                        href={item.url}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className="rounded border border-zinc-200 px-3 py-2 text-sm font-semibold text-zinc-800"
+                                    >
+                                        {label}
+                                    </a>
+                                ) : (
+                                    <Link
+                                        key={item.id}
+                                        href={item.url}
+                                        onClick={() => setMobileMenuOpen(false)}
+                                        className={`rounded border px-3 py-2 text-sm font-semibold ${
+                                            active
+                                                ? 'border-[#D60000] bg-[#D60000] text-white'
+                                                : 'border-zinc-200 text-zinc-800 hover:border-[#D60000]'
+                                        }`}
+                                    >
+                                        {label}
+                                    </Link>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
 
                 {searchOpen && (
                     <div className="border-t border-zinc-200 bg-zinc-50 px-4 py-3">

@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { SharedProps } from '../types';
 
 export function usePermission() {
@@ -50,6 +50,7 @@ export default function AdminLayout({
 }) {
     const { auth, status } = usePage<SharedProps>().props;
     const { can } = usePermission();
+    const [mobileOpen, setMobileOpen] = useState(false);
 
     const navItems = [
         { label: 'Dashboard', href: '/admin', show: true },
@@ -150,9 +151,19 @@ export default function AdminLayout({
                 </aside>
 
                 <div className="flex min-w-0 flex-1 flex-col">
-                    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 bg-white px-6 py-4">
+                    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 bg-white px-4 py-4 sm:px-6">
                         <div className="flex items-center gap-3">
-                            <h1 className="font-serif text-2xl font-bold text-zinc-900">{title}</h1>
+                            <button
+                                type="button"
+                                onClick={() => setMobileOpen((v) => !v)}
+                                aria-label="Toggle Admin Menu"
+                                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded border border-zinc-300 text-lg text-zinc-700 hover:border-[#D60000] hover:text-[#D60000] lg:hidden"
+                            >
+                                {mobileOpen ? '✕' : '☰'}
+                            </button>
+                            <h1 className="font-serif text-xl font-bold text-zinc-900 sm:text-2xl">
+                                {title}
+                            </h1>
                         </div>
                         <div className="flex items-center gap-3">
                             {actions}
@@ -164,6 +175,23 @@ export default function AdminLayout({
                             </Link>
                         </div>
                     </header>
+
+                    {mobileOpen && (
+                        <nav className="border-b border-zinc-200 bg-white p-3 lg:hidden">
+                            <div className="grid grid-cols-2 gap-1.5">
+                                {navItems.map((item) => (
+                                    <Link
+                                        key={item.href}
+                                        href={item.href}
+                                        onClick={() => setMobileOpen(false)}
+                                        className="rounded border border-zinc-200 px-3 py-2 text-xs font-medium text-zinc-700 hover:border-[#D60000] hover:text-[#D60000]"
+                                    >
+                                        {item.label}
+                                    </Link>
+                                ))}
+                            </div>
+                        </nav>
+                    )}
 
                     <main className="flex-1 p-6">
                         {status && (
