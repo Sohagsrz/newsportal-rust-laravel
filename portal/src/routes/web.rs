@@ -53,8 +53,8 @@ pub fn routes(route: &mut Router) {
 
             route.get("/menus", admin::menus::index);
             route.post("/menus", admin::menus::store);
-            route.put("/menus/{item}", admin::menus::update);
-            route.delete("/menus/{item}", admin::menus::destroy);
+            route.put("/menus/{menu_item}", admin::menus::update);
+            route.delete("/menus/{menu_item}", admin::menus::destroy);
 
             route.get("/comments", admin::comments::index);
             route.put("/comments/{comment}", admin::comments::update);
@@ -65,7 +65,7 @@ pub fn routes(route: &mut Router) {
 
             route.get("/users", admin::users::index);
             route.post("/users", admin::users::store);
-            route.put("/users/{target}", admin::users::update);
+            route.put("/users/{user}", admin::users::update);
 
             route.get("/roles", admin::roles::index);
             route.put("/roles/{role}", admin::roles::update);
@@ -75,18 +75,18 @@ pub fn routes(route: &mut Router) {
 
             route.get("/breaking", admin::breaking::index);
             route.post("/breaking", admin::breaking::store);
-            route.put("/breaking/{item}", admin::breaking::update);
-            route.delete("/breaking/{item}", admin::breaking::destroy);
+            route.put("/breaking/{breaking_news}", admin::breaking::update);
+            route.delete("/breaking/{breaking_news}", admin::breaking::destroy);
 
             route.get("/videos", admin::videos::index);
             route.post("/videos", admin::videos::store);
-            route.put("/videos/{video}", admin::videos::update);
-            route.delete("/videos/{video}", admin::videos::destroy);
+            route.put("/videos/{video_item}", admin::videos::update);
+            route.delete("/videos/{video_item}", admin::videos::destroy);
 
             route.get("/photos", admin::photos::index);
             route.post("/photos", admin::photos::store);
-            route.put("/photos/{photo}", admin::photos::update);
-            route.delete("/photos/{photo}", admin::photos::destroy);
+            route.put("/photos/{photo_gallery}", admin::photos::update);
+            route.delete("/photos/{photo_gallery}", admin::photos::destroy);
 
             route.get("/polls", admin::polls::index);
             route.post("/polls", admin::polls::store);
