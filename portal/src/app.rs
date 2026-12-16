@@ -25,9 +25,12 @@ pub fn configure() -> ApplicationBuilder {
                     .twitter_card(TwitterCard::SummaryLargeImage),
             );
         })
-        .with_routing(|routing, _| {
+        .with_routing(|routing, config| {
+            let admin_prefix = routes::web::normalize_admin_path(
+                config.section::<crate::config::services::Admin>().path.as_deref(),
+            );
             routing
-                .web(routes::web::routes)
+                .web(move |route| routes::web::routes(route, &admin_prefix))
                 .api(routes::api::routes)
                 .channels(routes::channels::routes)
                 .health("/up");

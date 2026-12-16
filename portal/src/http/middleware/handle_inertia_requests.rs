@@ -17,7 +17,12 @@ impl inertia::Middleware for HandleInertiaRequests {
             let perms = u.permission_slugs().await?;
             let is_staff = roles.iter().any(|r| r != "reader");
             let path = if is_staff {
-                Some(crate::routes::web::admin_path())
+                Some(crate::routes::web::normalize_admin_path(
+                    laravel::config()
+                        .section::<crate::config::services::Admin>()
+                        .path
+                        .as_deref(),
+                ))
             } else {
                 None
             };
