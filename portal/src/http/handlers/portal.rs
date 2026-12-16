@@ -4,14 +4,16 @@ use laravel::head::{self, Head, OgImage, OgType};
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
-use crate::models::{Article, Category, Comment, HomepageSlot, User};
+use crate::models::{
+    Article, Category, Comment, HomepageSlot, PhotoGallery, Poll, User, VideoItem,
+};
 
 #[laravel::query]
 pub struct SearchQuery {
     pub q: Option<String>,
 }
 
-pub async fn home() -> laravel::Result<Page> {
+pub async fn home(session: Session) -> laravel::Result<Page> {
     let slots = HomepageSlot::query()
         .with(HomepageSlot::article)
         .order_by(HomepageSlot::slot_position.asc())
@@ -77,6 +79,33 @@ pub async fn home() -> laravel::Result<Page> {
         .take(4)
         .collect::<Vec<_>>();
 
+    let videos = VideoItem::query()
+        .filter(VideoItem::is_active.eq(true))
+        .order_by(VideoItem::sort_order.asc())
+        .order_by(VideoItem::id.desc())
+        .limit(4)
+        .get()
+        .await?;
+
+    let photos = PhotoGallery::query()
+        .filter(PhotoGallery::is_active.eq(true))
+        .order_by(PhotoGallery::sort_order.asc())
+        .order_by(PhotoGallery::id.desc())
+        .limit(4)
+        .get()
+        .await?;
+
+    let active_poll = Poll::query()
+        .filter(Poll::is_active.eq(true))
+        .order_by(Poll::id.desc())
+        .first()
+        .await?;
+
+    let has_voted = active_poll
+        .as_ref()
+        .and_then(|p| session.get::<bool>(&format!("voted_poll_{}", p.id)))
+        .unwrap_or(false);
+
     head::merge(
         Head::new()
             .exact_title("Bartayan News — বার্তায়ন নিউজ | সত্য ও ন্যায়ের পথে প্রতিদিন")
@@ -91,6 +120,10 @@ pub async fn home() -> laravel::Result<Page> {
             latestArticles => latest,
             mostReadArticles => most_read,
             opinionArticles => opinion_articles,
+            videos => videos,
+            photos => photos,
+            activePoll => active_poll,
+            hasVoted => has_voted,
         },
     ))
 }

@@ -1,7 +1,7 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
-use crate::http::handlers::{admin, auth, comments, locale, portal, seo};
+use crate::http::handlers::{admin, auth, comments, locale, polls, portal, seo};
 
 pub fn routes(route: &mut Router) {
     // Public News Portal
@@ -10,6 +10,7 @@ pub fn routes(route: &mut Router) {
     route.get("/category/{category}", portal::show_category);
     route.get("/search", portal::search);
     route.post("/locale", locale::update);
+    route.post("/polls/{poll}/vote", polls::vote);
 
     // SEO: Dynamic Sitemap, RSS Feed & Robots
     route.get("/sitemap.xml", seo::sitemap);
@@ -76,6 +77,21 @@ pub fn routes(route: &mut Router) {
             route.post("/breaking", admin::breaking::store);
             route.put("/breaking/{item}", admin::breaking::update);
             route.delete("/breaking/{item}", admin::breaking::destroy);
+
+            route.get("/videos", admin::videos::index);
+            route.post("/videos", admin::videos::store);
+            route.put("/videos/{video}", admin::videos::update);
+            route.delete("/videos/{video}", admin::videos::destroy);
+
+            route.get("/photos", admin::photos::index);
+            route.post("/photos", admin::photos::store);
+            route.put("/photos/{photo}", admin::photos::update);
+            route.delete("/photos/{photo}", admin::photos::destroy);
+
+            route.get("/polls", admin::polls::index);
+            route.post("/polls", admin::polls::store);
+            route.put("/polls/{poll}", admin::polls::update);
+            route.delete("/polls/{poll}", admin::polls::destroy);
 
             route.get("/audit-logs", admin::audit_logs::index);
         });

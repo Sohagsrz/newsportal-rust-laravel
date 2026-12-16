@@ -131,6 +131,41 @@ export interface MenuItem {
     open_in_new_tab: boolean;
 }
 
+export interface VideoItem {
+    id: number;
+    title: string;
+    title_en: string | null;
+    video_url: string;
+    thumbnail_url: string;
+    duration: string | null;
+    sort_order: number;
+    is_active: boolean;
+}
+
+export interface PhotoGallery {
+    id: number;
+    title: string;
+    title_en: string | null;
+    image_url: string;
+    caption: string | null;
+    photographer: string | null;
+    sort_order: number;
+    is_active: boolean;
+}
+
+export interface Poll {
+    id: number;
+    question: string;
+    question_en: string | null;
+    option_a: string;
+    option_b: string;
+    option_c: string | null;
+    votes_a: number;
+    votes_b: number;
+    votes_c: number;
+    is_active: boolean;
+}
+
 export interface SharedProps {
     name: string;
     auth: {
