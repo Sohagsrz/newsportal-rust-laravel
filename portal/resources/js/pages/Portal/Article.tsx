@@ -77,9 +77,18 @@ export default function ArticleDetail({
 
                     <div className="my-5 flex flex-wrap items-center justify-between gap-3 border-y border-zinc-200 py-3 text-xs text-zinc-600">
                         <div>
-                            <span className="font-bold text-zinc-900">
-                                {article.author?.name ?? (isEn ? 'Staff Reporter' : 'নিজস্ব প্রতিবেদক')}
-                            </span>
+                            {article.author ? (
+                                <Link
+                                    href={`/author/${article.author.id}`}
+                                    className="font-bold text-zinc-900 hover:text-[#D60000] hover:underline"
+                                >
+                                    {article.author.name}
+                                </Link>
+                            ) : (
+                                <span className="font-bold text-zinc-900">
+                                    {isEn ? 'Staff Reporter' : 'নিজস্ব প্রতিবেদক'}
+                                </span>
+                            )}
                             {article.author?.designation && (
                                 <span className="ml-1.5 text-zinc-500">
                                     · {article.author.designation}
@@ -133,7 +142,7 @@ export default function ArticleDetail({
                             {article.tags.map((tag) => (
                                 <Link
                                     key={tag.id}
-                                    href={`/search?q=${encodeURIComponent(tag.name)}`}
+                                    href={`/tag/${tag.slug}`}
                                     className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-700 hover:border-[#D60000] hover:text-[#D60000]"
                                 >
                                     #{tag.name}

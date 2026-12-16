@@ -71,6 +71,7 @@ export default function AdminLayout({
         { label: 'Reader Polls', href: adminUrl('/polls'), show: can('curation.manage') || can('articles.publish') },
         { label: 'Ads Manager', href: adminUrl('/ads'), show: can('curation.manage') || can('users.manage') },
         { label: 'Categories', href: adminUrl('/categories'), show: can('categories.manage') },
+        { label: 'Tags', href: adminUrl('/tags'), show: can('categories.manage') },
         { label: 'Comments', href: adminUrl('/comments'), show: can('articles.review') || can('articles.publish') },
         { label: 'Site & Languages', href: adminUrl('/settings'), show: can('users.manage') || can('curation.manage') },
         { label: 'Staff & Users', href: adminUrl('/users'), show: can('users.manage') },

@@ -5,7 +5,7 @@ use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
 use crate::models::{
-    Article, Category, Comment, HomepageSlot, PhotoGallery, Poll, User, VideoItem,
+    Article, Category, Comment, HomepageSlot, PhotoGallery, Poll, Tag, User, VideoItem,
 };
 
 #[laravel::query]
@@ -448,5 +448,68 @@ pub async fn html_sitemap() -> laravel::Result<Page> {
             videos => videos,
             photos => photos,
         },
+    ))
+}
+
+pub async fn show_tag(tag: Tag) -> laravel::Result<Page> {
+    let tid = tag.id as i64;
+    let rows = db::query!(
+        "SELECT article_id FROM article_tag WHERE tag_id = {tid}"
+    )
+    .select()
+    .await?;
+
+    let mut article_ids = std::collections::HashSet::new();
+    for row in rows {
+        let aid: i64 = row.try_get("article_id")?;
+        article_ids.insert(aid as u64);
+    }
+
+    let articles: Vec<Article> = if article_ids.is_empty() {
+        Vec::new()
+    } else {
+        Article::query()
+            .filter(Article::status.eq("published"))
+            .with((Article::category, Article::author))
+            .order_by(Article::published_at.desc())
+            .get()
+            .await?
+            .into_iter()
+            .filter(|a| article_ids.contains(&a.id))
+            .take(24)
+            .collect()
+    };
+
+    head::merge(
+        Head::new()
+            .title(&format!("#{}", tag.name))
+            .description(&format!("{} বিষয়ক সকল সংবাদ — Bartayan News", tag.name)),
+    );
+
+    Ok(inertia::render("Portal/Tag", props! { tag, articles }))
+}
+
+pub async fn show_author(user: User) -> laravel::Result<Page> {
+    let articles = Article::query()
+        .filter(Article::status.eq("published") & Article::author_id.eq(user.id))
+        .with((Article::category, Article::author))
+        .order_by(Article::published_at.desc())
+        .limit(30)
+        .get()
+        .await?;
+
+    head::merge(
+        Head::new()
+            .title(&user.name)
+            .description(
+                user.designation
+                    .as_deref()
+                    .unwrap_or("Journalist at Bartayan News"),
+            ),
+    );
+
+    Ok(inertia::render(
+        "Portal/Author",
+        props! { author => user, articles },
     ))
 }

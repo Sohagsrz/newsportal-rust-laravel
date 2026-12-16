@@ -17,8 +17,58 @@ export default function ArticleEditor({ article, categories, tags }: Props) {
     const [note, setNote] = useState('');
     const [viewMode, setViewMode] = useState<'write' | 'split' | 'preview'>('split');
     const [activeTab, setActiveTab] = useState<'story' | 'media' | 'seo'>('story');
+    const [availableTags, setAvailableTags] = useState<Tag[]>(tags);
+    const [newTagName, setNewTagName] = useState('');
+    const [addingTag, setAddingTag] = useState(false);
+    const [tagError, setTagError] = useState<string | null>(null);
     const bodyRef = useRef<HTMLTextAreaElement | null>(null);
     const inlineImgRef = useRef<HTMLInputElement | null>(null);
+
+    useEffect(() => {
+        setAvailableTags(tags);
+    }, [tags]);
+
+    const getCsrfToken = () => {
+        const match = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
+        return match ? decodeURIComponent(match[1]) : '';
+    };
+
+    const addCustomTag = async () => {
+        const trimmed = newTagName.trim();
+        if (!trimmed || addingTag) return;
+        setAddingTag(true);
+        setTagError(null);
+        try {
+            const res = await fetch(adminUrl('/tags'), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-XSRF-TOKEN': getCsrfToken(),
+                },
+                body: JSON.stringify({ name: trimmed }),
+            });
+            if (!res.ok) {
+                setTagError('ট্যাগ যোগ করা যায়নি');
+                return;
+            }
+            const json = (await res.json()) as { tag?: Tag };
+            if (json.tag) {
+                const created = json.tag;
+                setAvailableTags((prev) =>
+                    prev.some((t) => t.id === created.id) ? prev : [...prev, created],
+                );
+                if (!data.tag_ids.includes(created.id)) {
+                    setData('tag_ids', [...data.tag_ids, created.id]);
+                }
+                setNewTagName('');
+            }
+        } catch {
+            setTagError('ট্যাগ যোগ করার সময় ত্রুটি হয়েছে');
+        } finally {
+            setAddingTag(false);
+        }
+    };
 
     const { data, setData, post, put, processing, errors, isDirty } = useForm({
         title: article?.title ?? '',
@@ -646,11 +696,14 @@ export default function ArticleEditor({ article, categories, tags }: Props) {
                         </div>
 
                         <div className="border-t border-zinc-100 pt-3">
-                            <div className="mb-2 text-xs font-semibold text-zinc-700">
-                                Story Tags
+                            <div className="mb-2 flex items-center justify-between text-xs font-semibold text-zinc-700">
+                                <span>Story Tags</span>
+                                <span className="font-normal text-zinc-400">
+                                    {data.tag_ids.length} selected
+                                </span>
                             </div>
                             <div className="flex flex-wrap gap-1.5">
-                                {tags.map((tag) => {
+                                {availableTags.map((tag) => {
                                     const active = data.tag_ids.includes(tag.id);
                                     return (
                                         <button
@@ -668,6 +721,32 @@ export default function ArticleEditor({ article, categories, tags }: Props) {
                                     );
                                 })}
                             </div>
+                            <div className="mt-3 flex gap-1.5">
+                                <input
+                                    type="text"
+                                    value={newTagName}
+                                    onChange={(e) => setNewTagName(e.target.value)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                            e.preventDefault();
+                                            void addCustomTag();
+                                        }
+                                    }}
+                                    placeholder="নতুন কাস্টম ট্যাগ লিখুন..."
+                                    className="min-w-0 flex-1 rounded border border-zinc-300 px-2.5 py-1.5 text-xs focus:border-[#D60000] focus:outline-none"
+                                />
+                                <button
+                                    type="button"
+                                    disabled={addingTag || !newTagName.trim()}
+                                    onClick={() => void addCustomTag()}
+                                    className="cursor-pointer rounded bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    {addingTag ? '...' : '+ Add'}
+                                </button>
+                            </div>
+                            {tagError && (
+                                <p className="mt-1 text-xs text-rose-600">{tagError}</p>
+                            )}
                         </div>
                     </section>
 

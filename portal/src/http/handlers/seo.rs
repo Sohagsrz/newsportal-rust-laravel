@@ -1,6 +1,6 @@
 use laravel::http::Response;
 
-use crate::models::{Article, Category, PhotoGallery, VideoItem};
+use crate::models::{Article, Category, PhotoGallery, Tag, VideoItem};
 
 fn escape_xml(input: &str) -> String {
     input
@@ -37,6 +37,12 @@ pub async fn sitemap() -> laravel::Result<Response> {
     let photos = PhotoGallery::query()
         .filter(PhotoGallery::is_active.eq(true))
         .order_by(PhotoGallery::id.desc())
+        .limit(200)
+        .get()
+        .await?;
+
+    let tags = Tag::query()
+        .order_by(Tag::id.desc())
         .limit(200)
         .get()
         .await?;
@@ -95,6 +101,14 @@ pub async fn sitemap() -> laravel::Result<Response> {
             escape_xml(&base_url),
             photo.id,
             escape_xml(&lastmod)
+        ));
+    }
+
+    for tag in tags {
+        xml.push_str(&format!(
+            "  <url><loc>{}/tag/{}</loc><changefreq>daily</changefreq><priority>0.6</priority></url>\n",
+            escape_xml(&base_url),
+            escape_xml(&tag.slug)
         ));
     }
 

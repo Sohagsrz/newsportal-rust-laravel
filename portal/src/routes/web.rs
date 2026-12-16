@@ -19,6 +19,8 @@ pub fn routes(route: &mut Router, admin_prefix: &str) {
     route.get("/", portal::home);
     route.get("/news/{article}", portal::show_article);
     route.get("/category/{category}", portal::show_category);
+    route.get("/tag/{tag}", portal::show_tag);
+    route.get("/author/{user}", portal::show_author);
     route.get("/search", portal::search);
     route.get("/videos", portal::videos_index);
     route.get("/videos/{video_item}", portal::show_video);
@@ -68,6 +70,11 @@ pub fn routes(route: &mut Router, admin_prefix: &str) {
             route.post("/categories", admin::categories::store);
             route.put("/categories/{category}", admin::categories::update);
             route.delete("/categories/{category}", admin::categories::destroy);
+
+            route.get("/tags", admin::tags::index);
+            route.post("/tags", admin::tags::store);
+            route.put("/tags/{tag}", admin::tags::update);
+            route.delete("/tags/{tag}", admin::tags::destroy);
 
             route.get("/menus", admin::menus::index);
             route.post("/menus", admin::menus::store);
