@@ -1,7 +1,7 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
-use crate::http::handlers::{admin, auth, portal};
+use crate::http::handlers::{admin, auth, portal, seo};
 
 pub fn routes(route: &mut Router) {
     // Public Prothom Alo News Portal
@@ -9,6 +9,11 @@ pub fn routes(route: &mut Router) {
     route.get("/news/{article}", portal::show_article);
     route.get("/category/{category}", portal::show_category);
     route.get("/search", portal::search);
+
+    // SEO: Dynamic Sitemap, RSS Feed & Robots
+    route.get("/sitemap.xml", seo::sitemap);
+    route.get("/rss.xml", seo::rss);
+    route.get("/robots.txt", seo::robots);
 
     // Authentication
     route.middleware(RedirectIfAuthenticated).group(|route| {

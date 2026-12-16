@@ -29,6 +29,10 @@ async fn public_portal_pages_render_with_seeded_content(app: Application) {
         .assert_ok()
         .assert_inertia()
         .component("Portal/Search");
+
+    app.get("/sitemap.xml").await.assert_ok();
+    app.get("/rss.xml").await.assert_ok();
+    app.get("/robots.txt").await.assert_ok();
 }
 
 #[laravel::test]

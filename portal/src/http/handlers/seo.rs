@@ -1,0 +1,120 @@
+use laravel::http::Response;
+
+use crate::models::{Article, Category};
+
+fn escape_xml(input: &str) -> String {
+    input
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&apos;")
+}
+
+pub async fn sitemap() -> laravel::Result<Response> {
+    let base_url = laravel::config().app.url.trim_end_matches('/').to_string();
+
+    let categories = Category::query()
+        .filter(Category::is_active.eq(true))
+        .order_by(Category::sort_order.asc())
+        .get()
+        .await?;
+
+    let articles = Article::query()
+        .filter(Article::status.eq("published"))
+        .order_by(Article::published_at.desc())
+        .limit(500)
+        .get()
+        .await?;
+
+    let mut xml = String::from(
+        r#"<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+"#,
+    );
+
+    xml.push_str(&format!(
+        "  <url><loc>{}</loc><changefreq>always</changefreq><priority>1.0</priority></url>\n",
+        escape_xml(&base_url)
+    ));
+
+    for cat in categories {
+        xml.push_str(&format!(
+            "  <url><loc>{}/category/{}</loc><changefreq>hourly</changefreq><priority>0.8</priority></url>\n",
+            escape_xml(&base_url),
+            escape_xml(&cat.slug)
+        ));
+    }
+
+    for article in articles {
+        let lastmod = article.updated_at.to_string();
+        xml.push_str(&format!(
+            "  <url><loc>{}/news/{}</loc><lastmod>{}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>\n",
+            escape_xml(&base_url),
+            escape_xml(&article.slug),
+            escape_xml(&lastmod)
+        ));
+    }
+
+    xml.push_str("</urlset>\n");
+
+    Ok(Response::new(xml)
+        .with_header("content-type", "application/xml; charset=utf-8"))
+}
+
+pub async fn rss() -> laravel::Result<Response> {
+    let base_url = laravel::config().app.url.trim_end_matches('/').to_string();
+
+    let articles = Article::query()
+        .filter(Article::status.eq("published"))
+        .with(Article::category)
+        .order_by(Article::published_at.desc())
+        .order_by(Article::id.desc())
+        .limit(30)
+        .get()
+        .await?;
+
+    let mut xml = format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+<channel>
+  <title>Bartayan News (বার্তায়ন নিউজ)</title>
+  <link>{}</link>
+  <description>সত্য ও ন্যায়ের পথে প্রতিদিন — Bartayan News</description>
+  <language>bn</language>
+"#,
+        escape_xml(&base_url)
+    );
+
+    for article in articles {
+        let link = format!("{}/news/{}", base_url, article.slug);
+        let pub_date = article
+            .published_at
+            .unwrap_or(article.created_at)
+            .to_string();
+
+        xml.push_str(&format!(
+            "  <item>\n    <title>{}</title>\n    <link>{}</link>\n    <guid isPermaLink=\"true\">{}</guid>\n    <category>{}</category>\n    <description>{}</description>\n    <pubDate>{}</pubDate>\n  </item>\n",
+            escape_xml(&article.title),
+            escape_xml(&link),
+            escape_xml(&link),
+            escape_xml(&article.category.name_bn),
+            escape_xml(&article.summary),
+            escape_xml(&pub_date)
+        ));
+    }
+
+    xml.push_str("</channel>\n</rss>\n");
+
+    Ok(Response::new(xml)
+        .with_header("content-type", "application/rss+xml; charset=utf-8"))
+}
+
+pub async fn robots() -> Response {
+    let base_url = laravel::config().app.url.trim_end_matches('/').to_string();
+    let body = format!(
+        "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /login\n\nSitemap: {base_url}/sitemap.xml\n"
+    );
+
+    Response::new(body).with_header("content-type", "text/plain; charset=utf-8")
+}

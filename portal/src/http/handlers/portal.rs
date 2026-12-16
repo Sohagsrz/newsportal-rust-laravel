@@ -1,4 +1,5 @@
 use laravel::db;
+use laravel::head::schema::Thing;
 use laravel::head::{self, Head, OgImage, OgType};
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
@@ -138,10 +139,20 @@ pub async fn show_article(
         .get()
         .await?;
 
+    let mut news_schema = Thing::new("NewsArticle")
+        .set("headline", &full_article.title)
+        .set("description", &full_article.summary)
+        .set("articleSection", &full_article.category.name_bn);
+
+    if let Some(ref img) = full_article.featured_image {
+        news_schema = news_schema.set("image", img);
+    }
+
     let mut page_head = Head::new()
         .title(&full_article.title)
         .description(&full_article.summary)
-        .og_type(OgType::Article);
+        .og_type(OgType::Article)
+        .schema(news_schema);
 
     if let Some(ref img) = full_article.featured_image {
         page_head = page_head.og_image(OgImage::new(img));
