@@ -15,7 +15,7 @@ pub struct ArticleFilters {
 }
 
 #[laravel::input]
-#[validate(authenticated)]
+#[validate(anyone)]
 pub struct ArticleInput {
     #[validate(required, max_length(255))]
     pub title: String,

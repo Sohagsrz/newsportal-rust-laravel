@@ -8,7 +8,7 @@ use crate::actions::audit;
 use crate::models::{Permission, Role, RolePolicy, User};
 
 #[laravel::input]
-#[validate(authenticated)]
+#[validate(anyone)]
 pub struct SyncRolePermissionsInput {
     pub permission_ids: Vec<u64>,
 }

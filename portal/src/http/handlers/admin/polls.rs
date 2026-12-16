@@ -8,7 +8,7 @@ use crate::actions::audit;
 use crate::models::{MediaPollPolicy, Poll, User};
 
 #[laravel::input]
-#[validate(authenticated)]
+#[validate(anyone)]
 pub struct PollInput {
     #[validate(required, max_length(255))]
     pub question: String,

@@ -10,7 +10,7 @@ use crate::actions::audit;
 use crate::models::{Role, User, UserPolicy};
 
 #[laravel::input]
-#[validate(authenticated)]
+#[validate(anyone)]
 pub struct CreateStaffInput {
     #[validate(required, max_length(120))]
     pub name: String,
@@ -24,7 +24,7 @@ pub struct CreateStaffInput {
 }
 
 #[laravel::input]
-#[validate(authenticated)]
+#[validate(anyone)]
 pub struct UpdateStaffInput {
     #[validate(required)]
     pub role_id: u64,

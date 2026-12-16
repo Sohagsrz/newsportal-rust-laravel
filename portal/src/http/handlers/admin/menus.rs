@@ -9,7 +9,7 @@ use crate::actions::audit;
 use crate::models::{Category, MenuItem, MenuPolicy, User};
 
 #[laravel::input]
-#[validate(authenticated)]
+#[validate(anyone)]
 pub struct MenuItemInput {
     #[validate(required)]
     pub location: String,
@@ -134,7 +134,7 @@ pub async fn destroy(
 }
 
 #[laravel::input]
-#[validate(authenticated)]
+#[validate(anyone)]
 pub struct ReorderMenuInput {
     pub ids: Vec<u64>,
 }

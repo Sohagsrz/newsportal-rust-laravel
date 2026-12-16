@@ -59,6 +59,11 @@ async fn rbac_enforces_reporter_vs_editor_workflow(app: Application) {
         .await
         .unwrap();
 
+    let cat = app::models::Category::query()
+        .first_or_fail()
+        .await
+        .unwrap();
+
     // Reporter can access admin dashboard and create a draft
     app.get("/admin").acting_as(&reporter).await.assert_ok();
 
@@ -68,7 +73,7 @@ async fn rbac_enforces_reporter_vs_editor_workflow(app: Application) {
             "slug": "new-economic-corridor",
             "summary": "সংক্ষিপ্ত সারসংক্ষেপ",
             "body": "বিস্তারিত প্রতিবেদন এখানে।",
-            "category_id": 1,
+            "category_id": cat.id,
             "language": "bn"
         }))
         .acting_as(&reporter)
@@ -160,4 +165,79 @@ async fn reader_can_register_comment_and_switch_locale(app: Application) {
         .json(&json!({ "locale": "en" }))
         .await
         .assert_redirect();
+}
+
+#[laravel::test]
+async fn mobile_and_admin_rest_apis_work_with_bearer_auth(app: Application) {
+    seeders::database().await.unwrap();
+
+    // Public mobile endpoints
+    app.get("/api/v1/config").await.assert_ok();
+    app.get("/api/v1/home").await.assert_ok();
+    app.get("/api/v1/articles").await.assert_ok();
+
+    // Unauthenticated admin API returns 401
+    app.post("/api/v1/admin/users")
+        .json(&json!({
+            "name": "Unauthorized",
+            "email": "unauth@example.com",
+            "password": "password123"
+        }))
+        .await
+        .assert_unauthorized();
+
+    // Login via API to get Bearer token
+    let login_res = app
+        .post("/api/v1/auth/login")
+        .json(&json!({
+            "email": "admin@prothomnews.test",
+            "password": "password",
+            "device_name": "test-suite"
+        }))
+        .await;
+    login_res.assert_ok();
+
+    let login_body: serde_json::Value = login_res.json();
+    let token = login_body["token"].as_str().expect("bearer token");
+    let auth_header = format!("Bearer {token}");
+
+    // /api/v1/auth/me works with Bearer token
+    app.get("/api/v1/auth/me")
+        .header("authorization", &auth_header)
+        .await
+        .assert_ok();
+
+    // Fetch roles via Admin API
+    let roles_res = app
+        .get("/api/v1/admin/roles")
+        .header("authorization", &auth_header)
+        .await;
+    roles_res.assert_ok();
+    let roles_body: serde_json::Value = roles_res.json();
+    let role_id = roles_body["data"][0]["id"].as_u64().expect("role id");
+
+    // Create a new Admin user via API
+    let create_user_res = app
+        .post("/api/v1/admin/users")
+        .header("authorization", &auth_header)
+        .json(&json!({
+            "name": "API Admin",
+            "email": "api-admin@bartayan.news",
+            "password": "Password123!",
+            "designation": "Managing Editor",
+            "role_ids": [role_id]
+        }))
+        .await;
+    create_user_res.assert_created();
+
+    // Create a Tag via Admin API
+    let create_tag_res = app
+        .post("/api/v1/admin/tags")
+        .header("authorization", &auth_header)
+        .json(&json!({
+            "name": "মোবাইল অ্যাপ",
+            "slug": "mobile-app"
+        }))
+        .await;
+    create_tag_res.assert_created();
 }

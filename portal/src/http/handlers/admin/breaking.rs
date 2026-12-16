@@ -8,7 +8,7 @@ use crate::actions::audit;
 use crate::models::{Article, BreakingNews, BreakingNewsPolicy, User};
 
 #[laravel::input]
-#[validate(authenticated)]
+#[validate(anyone)]
 pub struct BreakingInput {
     #[validate(required, max_length(255))]
     pub headline: String,

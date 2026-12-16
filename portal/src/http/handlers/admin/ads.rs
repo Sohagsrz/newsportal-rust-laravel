@@ -9,7 +9,7 @@ use crate::actions::audit;
 use crate::models::{Ad, AdPolicy, User};
 
 #[laravel::input]
-#[validate(authenticated)]
+#[validate(anyone)]
 pub struct AdInput {
     #[validate(required, max_length(255))]
     pub title: String,

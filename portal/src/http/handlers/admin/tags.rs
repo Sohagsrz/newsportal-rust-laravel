@@ -10,7 +10,7 @@ use crate::actions::audit;
 use crate::models::{CategoryPolicy, Tag, User};
 
 #[laravel::input]
-#[validate(authenticated)]
+#[validate(anyone)]
 pub struct TagInput {
     #[validate(required, max_length(80))]
     pub name: String,

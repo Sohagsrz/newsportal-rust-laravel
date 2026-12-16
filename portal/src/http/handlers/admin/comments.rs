@@ -8,7 +8,7 @@ use crate::actions::audit;
 use crate::models::{Comment, CommentPolicy, User};
 
 #[laravel::input]
-#[validate(authenticated)]
+#[validate(anyone)]
 pub struct ModerateCommentInput {
     #[validate(required)]
     pub status: String,

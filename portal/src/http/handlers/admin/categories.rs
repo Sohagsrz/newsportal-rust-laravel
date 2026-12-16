@@ -8,7 +8,7 @@ use crate::actions::audit;
 use crate::models::{Category, CategoryPolicy, User};
 
 #[laravel::input(fills = Category)]
-#[validate(authenticated)]
+#[validate(anyone)]
 pub struct CategoryInput {
     #[validate(required, max_length(120))]
     pub name: String,

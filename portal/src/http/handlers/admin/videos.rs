@@ -8,7 +8,7 @@ use crate::actions::audit;
 use crate::models::{MediaPollPolicy, User, VideoItem};
 
 #[laravel::input]
-#[validate(authenticated)]
+#[validate(anyone)]
 pub struct VideoInput {
     #[validate(required, max_length(255))]
     pub title: String,

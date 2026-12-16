@@ -9,7 +9,7 @@ use crate::actions::audit;
 use crate::models::{Article, CurationPolicy, HomepageSlot, User};
 
 #[laravel::input]
-#[validate(authenticated)]
+#[validate(anyone)]
 pub struct UpdateSlotInput {
     #[validate(required)]
     pub section_key: String,

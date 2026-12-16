@@ -7,7 +7,7 @@ use crate::http::handlers::admin::articles;
 use crate::models::{Article, ArticlePolicy, User};
 
 #[laravel::input]
-#[validate(authenticated)]
+#[validate(anyone)]
 pub struct WorkflowTransitionInput {
     #[validate(required)]
     pub status: String,

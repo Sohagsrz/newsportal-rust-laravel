@@ -10,7 +10,7 @@ use crate::actions::audit;
 use crate::models::{SettingPolicy, SiteSetting, User};
 
 #[laravel::input]
-#[validate(authenticated)]
+#[validate(anyone)]
 pub struct UpdateSettingsInput {
     #[validate(required)]
     pub default_locale: String,

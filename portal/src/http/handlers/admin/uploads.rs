@@ -8,7 +8,7 @@ use tokio::fs;
 use crate::models::{ArticlePolicy, User};
 
 #[laravel::input]
-#[validate(authenticated)]
+#[validate(anyone)]
 pub struct UploadImageInput {
     #[validate(required, image, max_kilobytes(8192))]
     pub file: UploadedFile,

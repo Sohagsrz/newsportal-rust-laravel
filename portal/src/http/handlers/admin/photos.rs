@@ -8,7 +8,7 @@ use crate::actions::audit;
 use crate::models::{MediaPollPolicy, PhotoGallery, User};
 
 #[laravel::input]
-#[validate(authenticated)]
+#[validate(anyone)]
 pub struct PhotoInput {
     #[validate(required, max_length(255))]
     pub title: String,
