@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: news_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: prothomalo_news
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d prothomalo_news"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: news_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  engine-rust:
+    build:
+      context: ../apps/engine-rust
+      dockerfile: Dockerfile
+    container_name: news_engine_rust
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://postgres:secret@postgres:5432/prothomalo_news
+      REDIS_URL: redis://redis:6379
+      RUST_PORT: 8081
+      RUST_LOG: info
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pg_data:
+  redis_data:

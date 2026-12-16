@@ -1,0 +1,15 @@
+.DS_Store
+*.log
+target/
+node_modules/
+.env
+.env.backup
+.env.production
+portal/target/
+portal/node_modules/
+portal/.env
+portal/public/build/
+portal/public/hot
+portal/bootstrap/ssr/
+portal/storage/logs/
+portal/storage/framework/sessions/

@@ -1,0 +1,36 @@
+@import 'tailwindcss';
+
+@source '../js';
+
+@source not '../../src';
+@source not '../../storage';
+@source not '../../target';
+
+@theme {
+    --font-sans:
+        'Hind Siliguri', 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji';
+    --font-serif:
+        'Noto Serif Bengali', 'Playfair Display', ui-serif, Georgia, serif;
+    --color-brand: #d60000;
+    --color-brand-dark: #a80000;
+}
+
+@keyframes ticker {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+.animate-ticker {
+    display: flex;
+    width: max-content;
+    animation: ticker 35s linear infinite;
+}
+
+.animate-ticker:hover {
+    animation-play-state: paused;
+}

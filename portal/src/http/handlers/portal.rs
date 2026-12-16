@@ -1,0 +1,200 @@
+use laravel::db;
+use laravel::inertia::{self, Page, props};
+use laravel::prelude::*;
+
+use crate::models::{Article, Category, HomepageSlot, User};
+
+#[laravel::query]
+pub struct SearchQuery {
+    pub q: Option<String>,
+}
+
+pub async fn home() -> laravel::Result<Page> {
+    let slots = HomepageSlot::query()
+        .with(HomepageSlot::article)
+        .order_by(HomepageSlot::slot_position.asc())
+        .get()
+        .await?;
+
+    let mut lead_article: Option<Article> = None;
+    let mut secondary_articles: Vec<Article> = Vec::new();
+
+    for slot in slots {
+        let article = (*slot.article).clone();
+        if article.status != "published" {
+            continue;
+        }
+        if slot.section_key == "lead" && lead_article.is_none() {
+            lead_article = Some(article);
+        } else if slot.section_key == "secondary" && secondary_articles.len() < 4 {
+            secondary_articles.push(article);
+        }
+    }
+
+    let latest = Article::query()
+        .filter(Article::status.eq("published"))
+        .with((Article::category, Article::author))
+        .order_by(Article::published_at.desc())
+        .order_by(Article::id.desc())
+        .limit(12)
+        .get()
+        .await?;
+
+    if lead_article.is_none() {
+        lead_article = latest.first().cloned();
+    }
+
+    if secondary_articles.is_empty() && latest.len() > 1 {
+        let lead_id = lead_article.as_ref().map(|a| a.id);
+        secondary_articles = latest
+            .iter()
+            .filter(|a| Some(a.id) != lead_id)
+            .take(4)
+            .cloned()
+            .collect();
+    }
+
+    let most_read = Article::query()
+        .filter(Article::status.eq("published"))
+        .with((Article::category, Article::author))
+        .order_by(Article::view_count.desc())
+        .order_by(Article::id.desc())
+        .limit(8)
+        .get()
+        .await?;
+
+    let opinion_articles = Article::query()
+        .filter(Article::status.eq("published"))
+        .with((Article::category, Article::author))
+        .order_by(Article::published_at.desc())
+        .limit(20)
+        .get()
+        .await?
+        .into_iter()
+        .filter(|a| a.category.slug == "opinion")
+        .take(4)
+        .collect::<Vec<_>>();
+
+    Ok(inertia::render(
+        "Portal/Home",
+        props! {
+            leadArticle => lead_article,
+            secondaryArticles => secondary_articles,
+            latestArticles => latest,
+            mostReadArticles => most_read,
+            opinionArticles => opinion_articles,
+        },
+    ))
+}
+
+pub async fn show_article(
+    auth: laravel::auth::Auth<User>,
+    article: Article,
+) -> laravel::Result<Page> {
+    if article.status != "published" {
+        let is_staff = match auth.user().await? {
+            Some(user) => user.has_permission("articles.create").await?,
+            None => false,
+        };
+        if !is_staff {
+            return Err(laravel::Error::new(404, std::io::Error::other("Not found")));
+        }
+    }
+
+    let aid = article.id as i64;
+    db::query!("UPDATE articles SET view_count = view_count + 1 WHERE id = {aid}")
+        .statement()
+        .await?;
+
+    let full_article = Article::query()
+        .with((Article::category, Article::author, Article::tags))
+        .find_or_fail(article.id)
+        .await?;
+
+    let related = Article::query()
+        .filter(Article::status.eq("published") & Article::category_id.eq(full_article.category_id))
+        .with((Article::category, Article::author))
+        .order_by(Article::published_at.desc())
+        .limit(6)
+        .get()
+        .await?
+        .into_iter()
+        .filter(|a| a.id != full_article.id)
+        .take(4)
+        .collect::<Vec<_>>();
+
+    let most_read = Article::query()
+        .filter(Article::status.eq("published"))
+        .with(Article::category)
+        .order_by(Article::view_count.desc())
+        .limit(6)
+        .get()
+        .await?;
+
+    Ok(inertia::render(
+        "Portal/Article",
+        props! {
+            article => full_article,
+            relatedArticles => related,
+            mostReadArticles => most_read,
+        },
+    ))
+}
+
+pub async fn show_category(category: Category) -> laravel::Result<Page> {
+    let articles = Article::query()
+        .filter(Article::status.eq("published") & Article::category_id.eq(category.id))
+        .with((Article::category, Article::author))
+        .order_by(Article::published_at.desc())
+        .order_by(Article::id.desc())
+        .limit(24)
+        .get()
+        .await?;
+
+    let most_read = Article::query()
+        .filter(Article::status.eq("published"))
+        .with(Article::category)
+        .order_by(Article::view_count.desc())
+        .limit(6)
+        .get()
+        .await?;
+
+    Ok(inertia::render(
+        "Portal/Category",
+        props! {
+            category => category,
+            articles => articles,
+            mostReadArticles => most_read,
+        },
+    ))
+}
+
+pub async fn search(Query(params): Query<SearchQuery>) -> laravel::Result<Page> {
+    let query_str = params.q.unwrap_or_default().trim().to_string();
+
+    let articles = if query_str.is_empty() {
+        Vec::new()
+    } else {
+        let pattern = format!("%{query_str}%");
+        Article::query()
+            .filter(
+                Article::status.eq("published")
+                    & (Article::title.like(&pattern)
+                        | Article::summary.like(&pattern)
+                        | Article::body.like(&pattern)),
+            )
+            .with((Article::category, Article::author))
+            .order_by(Article::published_at.desc())
+            .limit(24)
+            .get()
+            .await?
+    };
+
+    Ok(inertia::render(
+        "Portal/Search",
+        props! {
+            query => query_str,
+            articles => articles,
+        },
+    ))
+}

@@ -1,0 +1,115 @@
+use app::models::{Article, User};
+use app::seeders;
+use laravel::testing::prelude::*;
+
+#[laravel::test]
+async fn public_portal_pages_render_with_seeded_content(app: Application) {
+    seeders::database().await.unwrap();
+
+    app.get("/")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Portal/Home");
+
+    app.get("/category/bangladesh")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Portal/Category");
+
+    app.get("/news/metro-rail-elevated-expressway-dhaka-traffic")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Portal/Article");
+
+    app.get("/search?q=মেট্রোরেল")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Portal/Search");
+}
+
+#[laravel::test]
+async fn guests_are_redirected_from_admin_panel(app: Application) {
+    app.get("/admin").await.assert_redirect();
+}
+
+#[laravel::test]
+async fn rbac_enforces_reporter_vs_editor_workflow(app: Application) {
+    seeders::database().await.unwrap();
+
+    let reporter = User::query()
+        .filter(User::email.eq("reporter@prothomnews.test"))
+        .first_or_fail()
+        .await
+        .unwrap();
+
+    let editor = User::query()
+        .filter(User::email.eq("editor@prothomnews.test"))
+        .first_or_fail()
+        .await
+        .unwrap();
+
+    // Reporter can access admin dashboard and create a draft
+    app.get("/admin").acting_as(&reporter).await.assert_ok();
+
+    app.post("/admin/articles")
+        .json(&json!({
+            "title": "নতুন অর্থনৈতিক করিডোর ঘোষণা",
+            "slug": "new-economic-corridor",
+            "summary": "সংক্ষিপ্ত সারসংক্ষেপ",
+            "body": "বিস্তারিত প্রতিবেদন এখানে।",
+            "category_id": 1,
+            "language": "bn"
+        }))
+        .acting_as(&reporter)
+        .await
+        .assert_redirect();
+
+    let created = Article::query()
+        .filter(Article::slug.eq("new-economic-corridor"))
+        .first_or_fail()
+        .await
+        .unwrap();
+    assert_eq!(created.status, "draft");
+
+    // Reporter can submit for review
+    app.post("/admin/articles/new-economic-corridor/workflow")
+        .json(&json!({ "status": "pending_review" }))
+        .acting_as(&reporter)
+        .await
+        .assert_redirect();
+
+    // Reporter CANNOT publish directly (403)
+    app.post("/admin/articles/new-economic-corridor/workflow")
+        .json(&json!({ "status": "published" }))
+        .acting_as(&reporter)
+        .await
+        .assert_forbidden();
+
+    // Reporter CANNOT manage roles (403)
+    app.get("/admin/roles")
+        .acting_as(&reporter)
+        .await
+        .assert_forbidden();
+
+    // Chief Editor CAN publish the submitted story
+    app.post("/admin/articles/new-economic-corridor/workflow")
+        .json(&json!({ "status": "published", "note": "Approved for front page" }))
+        .acting_as(&editor)
+        .await
+        .assert_redirect();
+
+    let published = Article::query()
+        .filter(Article::slug.eq("new-economic-corridor"))
+        .first_or_fail()
+        .await
+        .unwrap();
+    assert_eq!(published.status, "published");
+    assert!(published.published_at.is_some());
+
+    // Now visible on public portal
+    app.get("/news/new-economic-corridor").await.assert_ok();
+}
