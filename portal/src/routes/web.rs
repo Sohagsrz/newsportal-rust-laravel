@@ -1,7 +1,7 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
-use crate::http::handlers::{admin, auth, comments, locale, polls, portal, seo};
+use crate::http::handlers::{admin, ads, auth, comments, locale, polls, portal, seo};
 
 pub fn routes(route: &mut Router) {
     // Public News Portal
@@ -11,6 +11,8 @@ pub fn routes(route: &mut Router) {
     route.get("/search", portal::search);
     route.post("/locale", locale::update);
     route.post("/polls/{poll}/vote", polls::vote);
+    route.get("/ads/{ad}/click", ads::click);
+    route.post("/ads/{ad}/impression", ads::impression);
 
     // SEO: Dynamic Sitemap, RSS Feed & Robots
     route.get("/sitemap.xml", seo::sitemap);
@@ -92,6 +94,11 @@ pub fn routes(route: &mut Router) {
             route.post("/polls", admin::polls::store);
             route.put("/polls/{poll}", admin::polls::update);
             route.delete("/polls/{poll}", admin::polls::destroy);
+
+            route.get("/ads", admin::ads::index);
+            route.post("/ads", admin::ads::store);
+            route.put("/ads/{ad}", admin::ads::update);
+            route.delete("/ads/{ad}", admin::ads::destroy);
 
             route.get("/audit-logs", admin::audit_logs::index);
         });

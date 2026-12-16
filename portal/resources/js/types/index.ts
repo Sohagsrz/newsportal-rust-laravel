@@ -166,6 +166,23 @@ export interface Poll {
     is_active: boolean;
 }
 
+export interface Ad {
+    id: number;
+    title: string;
+    advertiser: string | null;
+    placement: string;
+    ad_type: 'image' | 'html';
+    image_url: string | null;
+    target_url: string | null;
+    html_code: string | null;
+    starts_at: string | null;
+    ends_at: string | null;
+    priority: number;
+    impressions: number;
+    clicks: number;
+    is_active: boolean;
+}
+
 export interface SharedProps {
     name: string;
     auth: {
@@ -176,6 +193,7 @@ export interface SharedProps {
     categories: Category[];
     breakingNews: BreakingNews[];
     menuItems: MenuItem[];
+    activeAds: Ad[];
     siteSettings: Record<string, string>;
     locale: 'bn' | 'en';
     status: string | null;

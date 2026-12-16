@@ -1,9 +1,10 @@
 use laravel::inertia::{self, Props, props};
 use laravel::prelude::*;
+use laravel::time::Timestamp;
 use serde_json::json;
 use std::collections::HashMap;
 
-use crate::models::{BreakingNews, Category, MenuItem, SiteSetting, User};
+use crate::models::{Ad, BreakingNews, Category, MenuItem, SiteSetting, User};
 
 pub struct HandleInertiaRequests;
 
@@ -39,6 +40,18 @@ impl inertia::Middleware for HandleInertiaRequests {
             .get()
             .await?;
 
+        let now = Timestamp::from(laravel::now());
+        let active_ads = Ad::query()
+            .filter(
+                Ad::is_active.eq(true)
+                    & (Ad::starts_at.is_null() | Ad::starts_at.le(now))
+                    & (Ad::ends_at.is_null() | Ad::ends_at.ge(now)),
+            )
+            .order_by(Ad::priority.desc())
+            .order_by(Ad::id.desc())
+            .get()
+            .await?;
+
         let setting_rows = SiteSetting::query().get().await?;
         let mut site_settings = HashMap::new();
         for row in setting_rows {
@@ -66,6 +79,7 @@ impl inertia::Middleware for HandleInertiaRequests {
             categories => categories,
             breakingNews => breaking_news,
             menuItems => menu_items,
+            activeAds => active_ads,
             siteSettings => site_settings,
             locale => locale,
             status => request.session().ok().and_then(|session| session.get::<String>("status")),

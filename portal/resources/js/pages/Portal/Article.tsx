@@ -1,4 +1,5 @@
 import { Link, router, useForm, usePage } from '@inertiajs/react';
+import AdSlot from '../../components/AdSlot';
 import PortalLayout from '../../components/PortalLayout';
 import RichBody from '../../components/RichBody';
 import type { Article, Comment, SharedProps } from '../../types';
@@ -121,6 +122,8 @@ export default function ArticleDetail({
                     </div>
 
                     <RichBody content={article.body} />
+
+                    <AdSlot placement="article_inline" className="my-8" />
 
                     {article.tags && article.tags.length > 0 && (
                         <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-zinc-200 pt-4">
@@ -279,7 +282,8 @@ export default function ArticleDetail({
                     )}
                 </article>
 
-                <aside className="lg:col-span-4">
+                <aside className="space-y-6 lg:col-span-4">
+                    <AdSlot placement="sidebar_rect" />
                     <div className="sticky top-16 border border-zinc-200 bg-[#FAF9F6] p-5">
                         <h2 className="mb-4 border-b-2 border-[#D60000] pb-2 font-serif text-lg font-bold text-zinc-900">
                             {isEn ? 'Most Read' : 'সর্বাধিক পঠিত'}

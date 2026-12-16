@@ -1,5 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import AdSlot from '../../components/AdSlot';
 import PortalLayout from '../../components/PortalLayout';
 import type { Article, PhotoGallery, Poll, SharedProps, VideoItem } from '../../types';
 
@@ -189,6 +190,8 @@ export default function Home({
                         </div>
                     </div>
 
+                    <AdSlot placement="sidebar_rect" />
+
                     {/* Prothom Alo Style Online Poll */}
                     {activePoll && (
                         <div className="border border-zinc-200 bg-[#FAF9F6] p-5">
@@ -275,6 +278,7 @@ export default function Home({
             </section>
 
             {/* Video Section (ভিডিও) */}
+            <AdSlot placement="home_mid_banner" className="my-8" />
             {videos.length > 0 && (
                 <section className="my-10 -mx-4 bg-[#141414] px-4 py-8 text-white sm:mx-0 sm:px-6">
                     <div className="mb-5 flex items-center justify-between border-b border-zinc-700 pb-3">

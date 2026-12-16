@@ -1,3 +1,4 @@
+pub mod ads;
 pub mod article_workflow;
 pub mod articles;
 pub mod audit_logs;

@@ -61,6 +61,7 @@ export default function AdminLayout({
         { label: 'Videos', href: '/admin/videos', show: can('curation.manage') || can('articles.publish') },
         { label: 'Photo Gallery', href: '/admin/photos', show: can('curation.manage') || can('articles.publish') },
         { label: 'Reader Polls', href: '/admin/polls', show: can('curation.manage') || can('articles.publish') },
+        { label: 'Ads Manager', href: '/admin/ads', show: can('curation.manage') || can('users.manage') },
         { label: 'Categories', href: '/admin/categories', show: can('categories.manage') },
         { label: 'Comments', href: '/admin/comments', show: can('articles.review') || can('articles.publish') },
         { label: 'Site & Languages', href: '/admin/settings', show: can('users.manage') || can('curation.manage') },

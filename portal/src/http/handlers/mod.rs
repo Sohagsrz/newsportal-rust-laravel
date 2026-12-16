@@ -1,4 +1,5 @@
 pub mod admin;
+pub mod ads;
 pub mod auth;
 pub mod comments;
 pub mod locale;

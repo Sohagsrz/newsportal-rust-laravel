@@ -1,6 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 import type { SharedProps } from '../types';
+import AdSlot from './AdSlot';
 
 export default function PortalLayout({
     children,
@@ -298,7 +299,11 @@ export default function PortalLayout({
                 </div>
             )}
 
-            <main className="mx-auto max-w-7xl px-4 py-8">{children}</main>
+            <main className="mx-auto max-w-7xl px-4 py-8">
+                <AdSlot placement="header_leaderboard" className="mb-6" />
+                {children}
+                <AdSlot placement="footer_banner" className="mt-10" />
+            </main>
 
             {/* Newspaper Footer */}
             <footer className="mt-12 border-t-2 border-zinc-900 bg-[#F8F9FA] py-10 text-sm text-zinc-600">

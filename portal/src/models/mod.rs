@@ -1,3 +1,4 @@
+mod ads;
 mod article;
 mod category;
 mod community;
@@ -7,6 +8,7 @@ mod rbac;
 mod tag;
 mod user;
 
+pub use ads::{Ad, AdPolicy};
 pub use article::{Article, ArticleFactory, ArticlePolicy, ArticleRevision};
 pub use category::{Category, CategoryPolicy};
 pub use community::{Comment, CommentPolicy, MenuItem, MenuPolicy, SettingPolicy, SiteSetting};
