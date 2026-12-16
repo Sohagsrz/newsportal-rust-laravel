@@ -25,6 +25,18 @@ pub struct UpdateSettingsInput {
     #[validate(required)]
     pub tagline_en: String,
     #[serde(default)]
+    pub site_description_bn: String,
+    #[serde(default)]
+    pub site_description_en: String,
+    #[serde(default)]
+    pub site_logo: String,
+    #[serde(default)]
+    pub site_favicon: String,
+    #[serde(default)]
+    pub contact_email: String,
+    #[serde(default)]
+    pub copyright_text: String,
+    #[serde(default)]
     pub comments_require_approval: bool,
 }
 
@@ -60,6 +72,12 @@ pub async fn update(
         ("site_name_en", input.site_name_en.as_str()),
         ("tagline_bn", input.tagline_bn.as_str()),
         ("tagline_en", input.tagline_en.as_str()),
+        ("site_description_bn", input.site_description_bn.as_str()),
+        ("site_description_en", input.site_description_en.as_str()),
+        ("site_logo", input.site_logo.as_str()),
+        ("site_favicon", input.site_favicon.as_str()),
+        ("contact_email", input.contact_email.as_str()),
+        ("copyright_text", input.copyright_text.as_str()),
         ("comments_require_approval", approval_str),
     ];
 

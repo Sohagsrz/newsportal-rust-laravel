@@ -9,6 +9,41 @@ export type AdPlacement =
     | 'article_inline'
     | 'footer_banner';
 
+function HtmlAdRenderer({ html }: { html: string }) {
+    const containerRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        const container = containerRef.current;
+        if (!container) return;
+
+        container.innerHTML = html;
+
+        // Re-create <script> nodes so both inline JS and external <script src="..."> execute.
+        const scripts = Array.from(container.querySelectorAll('script'));
+        for (const oldScript of scripts) {
+            const newScript = document.createElement('script');
+            for (const attr of Array.from(oldScript.attributes)) {
+                newScript.setAttribute(attr.name, attr.value);
+            }
+            if (oldScript.textContent) {
+                newScript.textContent = oldScript.textContent;
+            }
+            oldScript.parentNode?.replaceChild(newScript, oldScript);
+        }
+
+        return () => {
+            container.innerHTML = '';
+        };
+    }, [html]);
+
+    return (
+        <div
+            ref={containerRef}
+            className="overflow-hidden border border-zinc-200 bg-zinc-50 p-2 text-center"
+        />
+    );
+}
+
 export default function AdSlot({
     placement,
     className = '',
@@ -45,10 +80,7 @@ export default function AdSlot({
             </div>
 
             {ad.ad_type === 'html' && ad.html_code ? (
-                <div
-                    className="overflow-hidden border border-zinc-200 bg-zinc-50 p-2 text-center"
-                    dangerouslySetInnerHTML={{ __html: ad.html_code }}
-                />
+                <HtmlAdRenderer html={ad.html_code} />
             ) : (
                 ad.image_url && (
                     <a

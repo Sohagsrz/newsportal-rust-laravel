@@ -1,6 +1,6 @@
 use laravel::http::Response;
 
-use crate::models::{Article, Category, PhotoGallery, Tag, VideoItem};
+use crate::models::{Article, Category, PhotoGallery, SiteSetting, Tag, VideoItem};
 
 fn escape_xml(input: &str) -> String {
     input
@@ -130,16 +130,41 @@ pub async fn rss() -> laravel::Result<Response> {
         .get()
         .await?;
 
+    let setting_rows = SiteSetting::query().get().await?;
+    let mut settings_map = std::collections::HashMap::new();
+    for row in setting_rows {
+        settings_map.insert(row.key, row.value);
+    }
+    let site_title_en = settings_map
+        .get("site_name_en")
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_else(|| "Bartayan News".to_string());
+    let site_title_bn = settings_map
+        .get("site_name_bn")
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .unwrap_or_else(|| "বার্তায়ন নিউজ".to_string());
+    let site_desc = settings_map
+        .get("site_description_bn")
+        .filter(|s| !s.is_empty())
+        .or_else(|| settings_map.get("tagline_bn").filter(|s| !s.is_empty()))
+        .cloned()
+        .unwrap_or_else(|| "সত্য ও ন্যায়ের পথে প্রতিদিন".to_string());
+
     let mut xml = format!(
         r#"<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
 <channel>
-  <title>Bartayan News (বার্তায়ন নিউজ)</title>
+  <title>{} ({})</title>
   <link>{}</link>
-  <description>সত্য ও ন্যায়ের পথে প্রতিদিন — Bartayan News</description>
+  <description>{}</description>
   <language>bn</language>
 "#,
-        escape_xml(&base_url)
+        escape_xml(&site_title_en),
+        escape_xml(&site_title_bn),
+        escape_xml(&base_url),
+        escape_xml(&site_desc)
     );
 
     for article in articles {

@@ -178,7 +178,7 @@ export default function AdsIndex({ ads }: Props) {
                             className="w-full rounded border border-zinc-300 px-3 py-2 text-sm"
                         >
                             <option value="image">Banner Image + Target URL</option>
-                            <option value="html">Custom HTML / Script Tag</option>
+                            <option value="html">Custom HTML / CSS / JS Code</option>
                         </select>
                     </div>
 
@@ -218,15 +218,19 @@ export default function AdsIndex({ ads }: Props) {
                     ) : (
                         <div>
                             <label className="mb-1 block text-xs font-semibold text-zinc-700">
-                                Custom HTML / Ad Tag *
+                                Custom HTML / CSS / JS Ad Code *
                             </label>
                             <textarea
-                                rows={4}
+                                rows={6}
                                 value={data.html_code}
                                 onChange={(e) => setData('html_code', e.target.value)}
+                                placeholder={'<style>...</style>\n<div>...</div>\n<script>...</script>'}
                                 className="w-full rounded border border-zinc-300 px-3 py-2 font-mono text-xs"
                                 required
                             />
+                            <p className="mt-1 text-[11px] text-zinc-500">
+                                Supports HTML markup, &lt;style&gt; CSS blocks, and &lt;script&gt; JS tags (inline or external src).
+                            </p>
                         </div>
                     )}
 

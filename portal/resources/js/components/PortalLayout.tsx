@@ -1,4 +1,4 @@
-import { Link, router, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 import type { SharedProps } from '../types';
 import AdSlot from './AdSlot';
@@ -31,9 +31,19 @@ export default function PortalLayout({
     });
 
     const headerMenus = menuItems.filter((m) => m.location === 'header');
+    const siteNameEn = siteSettings.site_name_en?.trim() || 'Bartayan News';
+    const siteNameBn = siteSettings.site_name_bn?.trim() || 'বার্তায়ন নিউজ';
+    const siteName = isEn ? siteNameEn : siteNameBn;
     const tagline = isEn
-        ? (siteSettings.tagline_en ?? 'Truth & Integrity Every Day')
-        : (siteSettings.tagline_bn ?? 'সত্য ও ন্যায়ের পথে প্রতিদিন');
+        ? (siteSettings.tagline_en?.trim() || 'Truth & Integrity Every Day')
+        : (siteSettings.tagline_bn?.trim() || 'সত্য ও ন্যায়ের পথে প্রতিদিন');
+    const siteDescription = isEn
+        ? (siteSettings.site_description_en?.trim() || tagline)
+        : (siteSettings.site_description_bn?.trim() || `${siteNameBn} · ${tagline}`);
+    const siteLogo = siteSettings.site_logo?.trim() || '';
+    const siteFavicon = siteSettings.site_favicon?.trim() || '';
+    const contactEmail = siteSettings.contact_email?.trim() || '';
+    const copyrightText = siteSettings.copyright_text?.trim() || '';
 
     const switchLocale = (nextLocale: string) => {
         router.post('/locale', { locale: nextLocale }, { preserveScroll: true });
@@ -49,6 +59,10 @@ export default function PortalLayout({
 
     return (
         <div className="min-h-screen bg-white text-[#111111]">
+            <Head>
+                <meta name="description" content={siteDescription} />
+                {siteFavicon && <link rel="icon" href={siteFavicon} />}
+            </Head>
             {/* Top Utility Bar */}
             <div className="border-b border-zinc-200 bg-[#F8F9FA] text-xs text-zinc-600">
                 <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2">
@@ -147,11 +161,19 @@ export default function PortalLayout({
                         <MenuIcon className="h-5 w-5" />
                     </button>
                     <Link href="/" className="group text-center">
-                        <div className="font-serif text-3xl font-extrabold tracking-tight text-[#111111] sm:text-5xl">
-                            Bartayan <span className="text-[#D60000]">News</span>
-                        </div>
+                        {siteLogo ? (
+                            <img
+                                src={siteLogo}
+                                alt={siteName}
+                                className="mx-auto h-10 w-auto object-contain sm:h-14"
+                            />
+                        ) : (
+                            <div className="font-serif text-3xl font-extrabold tracking-tight text-[#111111] sm:text-5xl">
+                                {siteName}
+                            </div>
+                        )}
                         <div className="mt-1 text-[10px] font-medium tracking-[0.16em] text-zinc-500 uppercase sm:text-[11px] sm:tracking-[0.2em]">
-                            {siteSettings.site_name_bn ?? 'বার্তায়ন নিউজ'} · {tagline}
+                            {siteNameBn} · {tagline}
                         </div>
                     </Link>
                     <button
@@ -176,9 +198,17 @@ export default function PortalLayout({
                             onClick={(e) => e.stopPropagation()}
                         >
                             <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-4">
-                                <span className="font-serif text-xl font-extrabold text-[#111111]">
-                                    Bartayan <span className="text-[#D60000]">News</span>
-                                </span>
+                                {siteLogo ? (
+                                    <img
+                                        src={siteLogo}
+                                        alt={siteName}
+                                        className="h-8 w-auto object-contain"
+                                    />
+                                ) : (
+                                    <span className="font-serif text-xl font-extrabold text-[#111111]">
+                                        {siteName}
+                                    </span>
+                                )}
                                 <button
                                     type="button"
                                     onClick={() => setMobileMenuOpen(false)}
@@ -393,14 +423,31 @@ export default function PortalLayout({
                 <div className="mx-auto max-w-7xl px-4">
                     <div className="flex flex-col justify-between gap-6 border-b border-zinc-200 pb-8 md:flex-row md:items-center">
                         <div>
-                            <div className="font-serif text-2xl font-extrabold text-[#111111]">
-                                Bartayan <span className="text-[#D60000]">News</span>
-                            </div>
-                            <p className="mt-1 text-xs text-zinc-500">
-                                {isEn
-                                    ? 'Independent & Fearless Journalism'
-                                    : 'বার্তায়ন নিউজ · প্রগতিশীল ও নির্ভীক সাংবাদিকতা'}
+                            {siteLogo ? (
+                                <img
+                                    src={siteLogo}
+                                    alt={siteName}
+                                    className="h-10 w-auto object-contain"
+                                />
+                            ) : (
+                                <div className="font-serif text-2xl font-extrabold text-[#111111]">
+                                    {siteName}
+                                </div>
+                            )}
+                            <p className="mt-1.5 max-w-md text-xs text-zinc-500">
+                                {siteDescription}
                             </p>
+                            {contactEmail && (
+                                <p className="mt-1 text-xs text-zinc-500">
+                                    {isEn ? 'Contact:' : 'যোগাযোগ:'}{' '}
+                                    <a
+                                        href={`mailto:${contactEmail}`}
+                                        className="hover:text-[#D60000] hover:underline"
+                                    >
+                                        {contactEmail}
+                                    </a>
+                                </p>
+                            )}
                         </div>
                         <div className="flex flex-wrap gap-4 text-xs font-semibold text-zinc-700">
                             {categories.map((cat) => (
@@ -416,9 +463,10 @@ export default function PortalLayout({
                     </div>
                     <div className="mt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-zinc-500">
                         <span>
-                            {isEn
-                                ? '© 2026 Bartayan News. All rights reserved.'
-                                : '© ২০২৬ Bartayan News (বার্তায়ন নিউজ)। সর্বস্বত্ব সংরক্ষিত।'}
+                            {copyrightText ||
+                                (isEn
+                                    ? `© ${new Date().getFullYear()} ${siteNameEn}. All rights reserved.`
+                                    : `© ${new Date().getFullYear()} ${siteNameBn} (${siteNameEn})। সর্বস্বত্ব সংরক্ষিত।`)}
                         </span>
                         <div className="flex items-center gap-4">
                             <Link href="/videos" className="hover:text-[#D60000]">
