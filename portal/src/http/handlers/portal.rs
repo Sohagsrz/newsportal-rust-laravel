@@ -286,3 +286,167 @@ pub async fn search(Query(params): Query<SearchQuery>) -> laravel::Result<Page> 
         },
     ))
 }
+
+pub async fn videos_index() -> laravel::Result<Page> {
+    let videos = VideoItem::query()
+        .filter(VideoItem::is_active.eq(true))
+        .order_by(VideoItem::sort_order.asc())
+        .order_by(VideoItem::id.desc())
+        .get()
+        .await?;
+
+    head::merge(
+        Head::new()
+            .title("ভিডিও — Videos")
+            .description("Bartayan News video stories and reports."),
+    );
+
+    Ok(inertia::render("Portal/Videos", props! { videos }))
+}
+
+pub async fn show_video(video_item: VideoItem) -> laravel::Result<Page> {
+    if !video_item.is_active {
+        return Err(laravel::Error::new(404, std::io::Error::other("Not found")));
+    }
+
+    let more_videos = VideoItem::query()
+        .filter(VideoItem::is_active.eq(true))
+        .order_by(VideoItem::sort_order.asc())
+        .order_by(VideoItem::id.desc())
+        .limit(8)
+        .get()
+        .await?
+        .into_iter()
+        .filter(|v| v.id != video_item.id)
+        .take(6)
+        .collect::<Vec<_>>();
+
+    let video_schema = Thing::new("VideoObject")
+        .set("name", &video_item.title)
+        .set("thumbnailUrl", &video_item.thumbnail_url)
+        .set("embedUrl", &video_item.video_url);
+
+    head::merge(
+        Head::new()
+            .title(&video_item.title)
+            .description(video_item.title_en.as_deref().unwrap_or(&video_item.title))
+            .og_type(OgType::Website)
+            .og_image(OgImage::new(&video_item.thumbnail_url))
+            .schema(video_schema),
+    );
+
+    Ok(inertia::render(
+        "Portal/Video",
+        props! {
+            video => video_item,
+            moreVideos => more_videos,
+        },
+    ))
+}
+
+pub async fn photos_index() -> laravel::Result<Page> {
+    let photos = PhotoGallery::query()
+        .filter(PhotoGallery::is_active.eq(true))
+        .order_by(PhotoGallery::sort_order.asc())
+        .order_by(PhotoGallery::id.desc())
+        .get()
+        .await?;
+
+    head::merge(
+        Head::new()
+            .title("ছবির গল্প — Photo Gallery")
+            .description("Bartayan News photojournalism and visual stories."),
+    );
+
+    Ok(inertia::render("Portal/Photos", props! { photos }))
+}
+
+pub async fn show_photo(photo_gallery: PhotoGallery) -> laravel::Result<Page> {
+    if !photo_gallery.is_active {
+        return Err(laravel::Error::new(404, std::io::Error::other("Not found")));
+    }
+
+    let more_photos = PhotoGallery::query()
+        .filter(PhotoGallery::is_active.eq(true))
+        .order_by(PhotoGallery::sort_order.asc())
+        .order_by(PhotoGallery::id.desc())
+        .limit(8)
+        .get()
+        .await?
+        .into_iter()
+        .filter(|p| p.id != photo_gallery.id)
+        .take(6)
+        .collect::<Vec<_>>();
+
+    let photo_schema = Thing::new("ImageObject")
+        .set("name", &photo_gallery.title)
+        .set("contentUrl", &photo_gallery.image_url);
+
+    head::merge(
+        Head::new()
+            .title(&photo_gallery.title)
+            .description(
+                photo_gallery
+                    .caption
+                    .as_deref()
+                    .unwrap_or(&photo_gallery.title),
+            )
+            .og_type(OgType::Article)
+            .og_image(OgImage::new(&photo_gallery.image_url))
+            .schema(photo_schema),
+    );
+
+    Ok(inertia::render(
+        "Portal/Photo",
+        props! {
+            photo => photo_gallery,
+            morePhotos => more_photos,
+        },
+    ))
+}
+
+pub async fn html_sitemap() -> laravel::Result<Page> {
+    let categories = Category::query()
+        .filter(Category::is_active.eq(true))
+        .order_by(Category::sort_order.asc())
+        .get()
+        .await?;
+
+    let articles = Article::query()
+        .filter(Article::status.eq("published"))
+        .with(Article::category)
+        .order_by(Article::published_at.desc())
+        .limit(50)
+        .get()
+        .await?;
+
+    let videos = VideoItem::query()
+        .filter(VideoItem::is_active.eq(true))
+        .order_by(VideoItem::sort_order.asc())
+        .limit(20)
+        .get()
+        .await?;
+
+    let photos = PhotoGallery::query()
+        .filter(PhotoGallery::is_active.eq(true))
+        .order_by(PhotoGallery::sort_order.asc())
+        .limit(20)
+        .get()
+        .await?;
+
+    head::merge(
+        Head::new()
+            .title("সাইটম্যাপ — Sitemap")
+            .description("Complete directory of Bartayan News sections, stories, videos, and photo galleries."),
+    );
+
+    Ok(inertia::render(
+        "Portal/Sitemap",
+        props! {
+            categories => categories,
+            articles => articles,
+            videos => videos,
+            photos => photos,
+        },
+    ))
+}

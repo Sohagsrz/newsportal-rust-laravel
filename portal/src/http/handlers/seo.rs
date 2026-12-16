@@ -1,6 +1,6 @@
 use laravel::http::Response;
 
-use crate::models::{Article, Category};
+use crate::models::{Article, Category, PhotoGallery, VideoItem};
 
 fn escape_xml(input: &str) -> String {
     input
@@ -24,6 +24,20 @@ pub async fn sitemap() -> laravel::Result<Response> {
         .filter(Article::status.eq("published"))
         .order_by(Article::published_at.desc())
         .limit(500)
+        .get()
+        .await?;
+
+    let videos = VideoItem::query()
+        .filter(VideoItem::is_active.eq(true))
+        .order_by(VideoItem::id.desc())
+        .limit(200)
+        .get()
+        .await?;
+
+    let photos = PhotoGallery::query()
+        .filter(PhotoGallery::is_active.eq(true))
+        .order_by(PhotoGallery::id.desc())
+        .limit(200)
         .get()
         .await?;
 
@@ -52,6 +66,34 @@ pub async fn sitemap() -> laravel::Result<Response> {
             "  <url><loc>{}/news/{}</loc><lastmod>{}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>\n",
             escape_xml(&base_url),
             escape_xml(&article.slug),
+            escape_xml(&lastmod)
+        ));
+    }
+
+    xml.push_str(&format!(
+        "  <url><loc>{}/videos</loc><changefreq>daily</changefreq><priority>0.8</priority></url>\n",
+        escape_xml(&base_url)
+    ));
+    for video in videos {
+        let lastmod = video.updated_at.to_string();
+        xml.push_str(&format!(
+            "  <url><loc>{}/videos/{}</loc><lastmod>{}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>\n",
+            escape_xml(&base_url),
+            video.id,
+            escape_xml(&lastmod)
+        ));
+    }
+
+    xml.push_str(&format!(
+        "  <url><loc>{}/photos</loc><changefreq>daily</changefreq><priority>0.8</priority></url>\n",
+        escape_xml(&base_url)
+    ));
+    for photo in photos {
+        let lastmod = photo.updated_at.to_string();
+        xml.push_str(&format!(
+            "  <url><loc>{}/photos/{}</loc><lastmod>{}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>\n",
+            escape_xml(&base_url),
+            photo.id,
             escape_xml(&lastmod)
         ));
     }

@@ -31,6 +31,9 @@ async fn public_portal_pages_render_with_seeded_content(app: Application) {
         .component("Portal/Search");
 
     app.get("/sitemap.xml").await.assert_ok();
+    app.get("/sitemap").await.assert_ok();
+    app.get("/videos").await.assert_ok();
+    app.get("/photos").await.assert_ok();
     app.get("/rss.xml").await.assert_ok();
     app.get("/robots.txt").await.assert_ok();
 }

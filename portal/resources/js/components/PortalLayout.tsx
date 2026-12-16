@@ -338,11 +338,20 @@ export default function PortalLayout({
                                 : '© ২০২৬ Bartayan News (বার্তায়ন নিউজ)। সর্বস্বত্ব সংরক্ষিত।'}
                         </span>
                         <div className="flex items-center gap-4">
+                            <Link href="/videos" className="hover:text-[#D60000]">
+                                {isEn ? 'Videos' : 'ভিডিও'}
+                            </Link>
+                            <Link href="/photos" className="hover:text-[#D60000]">
+                                {isEn ? 'Photos' : 'ছবি'}
+                            </Link>
+                            <Link href="/sitemap" className="hover:text-[#D60000]">
+                                {isEn ? 'Sitemap' : 'সাইটম্যাপ'}
+                            </Link>
                             <a href="/rss.xml" className="hover:text-[#D60000]">
-                                RSS Feed
+                                RSS
                             </a>
                             <a href="/sitemap.xml" className="hover:text-[#D60000]">
-                                Sitemap
+                                XML
                             </a>
                         </div>
                     </div>

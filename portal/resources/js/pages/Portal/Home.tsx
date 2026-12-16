@@ -30,8 +30,6 @@ export default function Home({
     const { locale } = usePage<SharedProps>().props;
     const isEn = locale === 'en';
     const [sidebarTab, setSidebarTab] = useState<'latest' | 'most_read'>('latest');
-    const [activeVideo, setActiveVideo] = useState<VideoItem | null>(null);
-    const [activePhoto, setActivePhoto] = useState<PhotoGallery | null>(null);
     const [selectedChoice, setSelectedChoice] = useState<'a' | 'b' | 'c'>('a');
 
     const excludedIds = new Set<number>([
@@ -286,15 +284,20 @@ export default function Home({
                             <span className="inline-block h-3 w-3 rounded-full bg-[#D60000]" />
                             {isEn ? 'Videos' : 'ভিডিও'}
                         </h2>
+                        <Link
+                            href="/videos"
+                            className="text-xs font-semibold text-zinc-300 hover:text-white"
+                        >
+                            {isEn ? 'All Videos →' : 'সব ভিডিও →'}
+                        </Link>
                     </div>
 
                     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                         {videos.map((v) => (
-                            <button
+                            <Link
                                 key={v.id}
-                                type="button"
-                                onClick={() => setActiveVideo(v)}
-                                className="group cursor-pointer text-left"
+                                href={`/videos/${v.id}`}
+                                className="group block text-left"
                             >
                                 <div className="relative mb-3 overflow-hidden bg-zinc-900">
                                     <img
@@ -316,7 +319,7 @@ export default function Home({
                                 <h3 className="font-serif text-base font-bold leading-snug text-zinc-100 group-hover:text-[#FF4D4D]">
                                     {isEn && v.title_en ? v.title_en : v.title}
                                 </h3>
-                            </button>
+                            </Link>
                         ))}
                     </div>
                 </section>
@@ -365,14 +368,19 @@ export default function Home({
                         <h2 className="font-serif text-2xl font-bold text-[#111111]">
                             {isEn ? 'Photo Gallery' : 'ছবির গল্প'}
                         </h2>
+                        <Link
+                            href="/photos"
+                            className="text-xs font-semibold text-[#D60000] hover:underline"
+                        >
+                            {isEn ? 'All Photos →' : 'সব ছবি →'}
+                        </Link>
                     </div>
                     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                         {photos.map((photo) => (
-                            <button
+                            <Link
                                 key={photo.id}
-                                type="button"
-                                onClick={() => setActivePhoto(photo)}
-                                className="group cursor-pointer text-left"
+                                href={`/photos/${photo.id}`}
+                                className="group block text-left"
                             >
                                 <div className="mb-2.5 overflow-hidden bg-zinc-100">
                                     <img
@@ -389,7 +397,7 @@ export default function Home({
                                         {isEn ? 'Photo:' : 'ছবি:'} {photo.photographer}
                                     </div>
                                 )}
-                            </button>
+                            </Link>
                         ))}
                     </div>
                 </section>
@@ -437,87 +445,6 @@ export default function Home({
                 </section>
             )}
 
-            {/* Video Player Modal */}
-            {activeVideo && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
-                    onClick={() => setActiveVideo(null)}
-                >
-                    <div
-                        className="w-full max-w-3xl overflow-hidden rounded bg-black shadow-2xl"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3 text-white">
-                            <h3 className="font-serif text-base font-bold">
-                                {isEn && activeVideo.title_en
-                                    ? activeVideo.title_en
-                                    : activeVideo.title}
-                            </h3>
-                            <button
-                                type="button"
-                                onClick={() => setActiveVideo(null)}
-                                className="cursor-pointer text-sm text-zinc-400 hover:text-white"
-                            >
-                                ✕
-                            </button>
-                        </div>
-                        <div className="aspect-video w-full">
-                            <iframe
-                                src={activeVideo.video_url}
-                                title={activeVideo.title}
-                                className="h-full w-full"
-                                allowFullScreen
-                            />
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* Photo Lightbox Modal */}
-            {activePhoto && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
-                    onClick={() => setActivePhoto(null)}
-                >
-                    <div
-                        className="w-full max-w-3xl overflow-hidden rounded bg-white shadow-2xl"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <img
-                            src={activePhoto.image_url}
-                            alt={activePhoto.title}
-                            className="max-h-[70vh] w-full bg-black object-contain"
-                        />
-                        <div className="flex items-start justify-between gap-4 p-5">
-                            <div>
-                                <h3 className="font-serif text-xl font-bold text-zinc-900">
-                                    {isEn && activePhoto.title_en
-                                        ? activePhoto.title_en
-                                        : activePhoto.title}
-                                </h3>
-                                {activePhoto.caption && (
-                                    <p className="mt-1 text-sm text-zinc-600">
-                                        {activePhoto.caption}
-                                    </p>
-                                )}
-                                {activePhoto.photographer && (
-                                    <p className="mt-1 text-xs font-semibold text-zinc-500">
-                                        {isEn ? 'Photographer:' : 'আলোকচিত্রী:'}{' '}
-                                        {activePhoto.photographer}
-                                    </p>
-                                )}
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => setActivePhoto(null)}
-                                className="cursor-pointer rounded border border-zinc-300 px-3 py-1 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
-                            >
-                                Close
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
         </PortalLayout>
     );
 }

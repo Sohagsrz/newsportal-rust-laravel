@@ -9,6 +9,11 @@ pub fn routes(route: &mut Router) {
     route.get("/news/{article}", portal::show_article);
     route.get("/category/{category}", portal::show_category);
     route.get("/search", portal::search);
+    route.get("/videos", portal::videos_index);
+    route.get("/videos/{video_item}", portal::show_video);
+    route.get("/photos", portal::photos_index);
+    route.get("/photos/{photo_gallery}", portal::show_photo);
+    route.get("/sitemap", portal::html_sitemap);
     route.post("/locale", locale::update);
     route.post("/polls/{poll}/vote", polls::vote);
     route.get("/ads/{ad}/click", ads::click);
