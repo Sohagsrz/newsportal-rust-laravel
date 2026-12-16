@@ -9,7 +9,7 @@ export default function PortalLayout({
     children: ReactNode;
     activeCategorySlug?: string;
 }) {
-    const { auth, categories, breakingNews } = usePage<SharedProps>().props;
+    const { categories, breakingNews } = usePage<SharedProps>().props;
     const [searchOpen, setSearchOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
 
@@ -46,21 +46,12 @@ export default function PortalLayout({
                         >
                             অনুসন্ধান
                         </button>
-                        {auth.user ? (
-                            <Link
-                                href="/admin"
-                                className="font-semibold text-[#D60000] hover:underline"
-                            >
-                                Newsroom CMS ({auth.user.name})
-                            </Link>
-                        ) : (
-                            <Link
-                                href="/login"
-                                className="font-medium text-zinc-700 hover:text-[#D60000]"
-                            >
-                                Newsroom Sign In
-                            </Link>
-                        )}
+                        <a
+                            href="/rss.xml"
+                            className="font-medium text-zinc-600 hover:text-[#D60000]"
+                        >
+                            আরএসএস
+                        </a>
                     </div>
                 </div>
             </div>
@@ -173,7 +164,7 @@ export default function PortalLayout({
                                 Bartayan <span className="text-[#D60000]">News</span>
                             </div>
                             <p className="mt-1 text-xs text-zinc-500">
-                                বার্তায়ন নিউজ · প্রগতিশীল ও নির্ভীক সাংবাদিকতা · Powered by Laravel Rust
+                                বার্তায়ন নিউজ · প্রগতিশীল ও নির্ভীক সাংবাদিকতা
                             </p>
                         </div>
                         <div className="flex flex-wrap gap-4 text-xs font-semibold text-zinc-700">
@@ -190,9 +181,14 @@ export default function PortalLayout({
                     </div>
                     <div className="mt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-zinc-500">
                         <span>© ২০২৬ Bartayan News (বার্তায়ন নিউজ)। সর্বস্বত্ব সংরক্ষিত।</span>
-                        <Link href="/admin" className="font-medium text-zinc-700 hover:text-[#D60000]">
-                            Editorial Desk & RBAC Admin →
-                        </Link>
+                        <div className="flex items-center gap-4">
+                            <a href="/rss.xml" className="hover:text-[#D60000]">
+                                RSS Feed
+                            </a>
+                            <a href="/sitemap.xml" className="hover:text-[#D60000]">
+                                Sitemap
+                            </a>
+                        </div>
                     </div>
                 </div>
             </footer>
