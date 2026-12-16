@@ -1,5 +1,6 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import AdminLayout from '../../../components/AdminLayout';
+import ImageUploader from '../../../components/ImageUploader';
 import type { PhotoGallery } from '../../../types';
 
 interface Props {
@@ -69,15 +70,29 @@ export default function PhotosIndex({ photos }: Props) {
                     </div>
                     <div>
                         <label className="mb-1 block text-xs font-semibold text-zinc-700">
-                            Image URL *
+                            Photo (Upload from Device or Paste URL) *
                         </label>
-                        <input
-                            type="url"
-                            value={data.image_url}
-                            onChange={(e) => setData('image_url', e.target.value)}
-                            className="w-full rounded border border-zinc-300 px-3 py-2 text-sm"
-                            required
-                        />
+                        <div className="flex flex-wrap items-start gap-2">
+                            <input
+                                type="text"
+                                value={data.image_url}
+                                onChange={(e) => setData('image_url', e.target.value)}
+                                placeholder="https://... or /uploads/..."
+                                className="flex-1 rounded border border-zinc-300 px-3 py-2 text-sm"
+                                required
+                            />
+                            <ImageUploader
+                                label="Upload Photo"
+                                onUploaded={(url) => setData('image_url', url)}
+                            />
+                        </div>
+                        {data.image_url && (
+                            <img
+                                src={data.image_url}
+                                alt="Preview"
+                                className="mt-2 h-32 w-full rounded border border-zinc-200 object-cover"
+                            />
+                        )}
                     </div>
                     <div>
                         <label className="mb-1 block text-xs font-semibold text-zinc-700">

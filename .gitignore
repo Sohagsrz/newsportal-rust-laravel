@@ -10,6 +10,7 @@ portal/node_modules/
 portal/.env
 portal/public/build/
 portal/public/hot
+portal/public/uploads/
 portal/bootstrap/ssr/
 portal/storage/logs/
 portal/storage/framework/sessions/

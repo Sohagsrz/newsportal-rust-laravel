@@ -100,6 +100,8 @@ pub fn routes(route: &mut Router) {
             route.put("/ads/{ad}", admin::ads::update);
             route.delete("/ads/{ad}", admin::ads::destroy);
 
+            route.post("/uploads", admin::uploads::store);
+
             route.get("/audit-logs", admin::audit_logs::index);
         });
 

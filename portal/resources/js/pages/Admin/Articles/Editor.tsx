@@ -1,6 +1,7 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import AdminLayout, { StatusBadge, usePermission } from '../../../components/AdminLayout';
+import ImageUploader, { uploadImageFile } from '../../../components/ImageUploader';
 import RichBody from '../../../components/RichBody';
 import type { Article, Category, Tag } from '../../../types';
 
@@ -16,6 +17,7 @@ export default function ArticleEditor({ article, categories, tags }: Props) {
     const [viewMode, setViewMode] = useState<'write' | 'split' | 'preview'>('split');
     const [activeTab, setActiveTab] = useState<'story' | 'media' | 'seo'>('story');
     const bodyRef = useRef<HTMLTextAreaElement | null>(null);
+    const inlineImgRef = useRef<HTMLInputElement | null>(null);
 
     const { data, setData, post, put, processing, errors, isDirty } = useForm({
         title: article?.title ?? '',
@@ -363,18 +365,29 @@ export default function ArticleEditor({ article, categories, tags }: Props) {
                                     </button>
                                     <button
                                         type="button"
-                                        onClick={() =>
-                                            insertFormat(
-                                                '\n\n![ছবির ক্যাপশন](',
-                                                ')',
-                                                'https://images.unsplash.com/...',
-                                            )
-                                        }
+                                        onClick={() => inlineImgRef.current?.click()}
                                         className="cursor-pointer rounded px-2 py-1 text-zinc-700 hover:bg-zinc-200"
-                                        title="Inline Image"
+                                        title="Upload Inline Image"
                                     >
-                                        Image
+                                        + Photo
                                     </button>
+                                    <input
+                                        ref={inlineImgRef}
+                                        type="file"
+                                        accept="image/*"
+                                        className="hidden"
+                                        onChange={async (e) => {
+                                            const file = e.target.files?.[0];
+                                            if (!file) return;
+                                            try {
+                                                const url = await uploadImageFile(file);
+                                                insertFormat('\n\n![ছবির ক্যাপশন](', ')', url);
+                                            } catch {
+                                                // ignore
+                                            }
+                                            e.target.value = '';
+                                        }}
+                                    />
                                     <button
                                         type="button"
                                         onClick={() => insertFormat('\n\n---\n\n', '', '')}
@@ -430,15 +443,21 @@ export default function ArticleEditor({ article, categories, tags }: Props) {
                         <div className="space-y-4">
                             <div>
                                 <label className="mb-1 block text-xs font-semibold text-zinc-700">
-                                    Featured Image URL
+                                    Featured Image (Upload from Device or Paste URL)
                                 </label>
-                                <input
-                                    type="url"
-                                    value={data.featured_image}
-                                    onChange={(e) => setData('featured_image', e.target.value)}
-                                    placeholder="https://images.unsplash.com/..."
-                                    className="w-full rounded border border-zinc-300 px-3 py-2 text-sm focus:border-[#D60000] focus:outline-none"
-                                />
+                                <div className="flex flex-wrap items-start gap-2">
+                                    <input
+                                        type="text"
+                                        value={data.featured_image}
+                                        onChange={(e) => setData('featured_image', e.target.value)}
+                                        placeholder="https://... or /uploads/..."
+                                        className="flex-1 rounded border border-zinc-300 px-3 py-2 text-sm focus:border-[#D60000] focus:outline-none"
+                                    />
+                                    <ImageUploader
+                                        label="Upload Photo"
+                                        onUploaded={(url) => setData('featured_image', url)}
+                                    />
+                                </div>
                             </div>
                             {data.featured_image && (
                                 <div className="overflow-hidden rounded border border-zinc-200 bg-zinc-50">

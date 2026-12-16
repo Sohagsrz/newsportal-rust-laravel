@@ -12,5 +12,6 @@ pub mod photos;
 pub mod polls;
 pub mod roles;
 pub mod settings;
+pub mod uploads;
 pub mod users;
 pub mod videos;
