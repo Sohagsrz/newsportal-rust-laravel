@@ -61,7 +61,7 @@ export default function PortalLayout({
         <div className="min-h-screen bg-white text-[#111111]">
             <Head>
                 <meta name="description" content={siteDescription} />
-                {siteFavicon && <link rel="icon" href={siteFavicon} />}
+                <link rel="icon" type="image/svg+xml" href={siteFavicon || '/favicon.svg'} />
             </Head>
             {/* Top Utility Bar */}
             <div className="border-b border-zinc-200 bg-[#F8F9FA] text-xs text-zinc-600">

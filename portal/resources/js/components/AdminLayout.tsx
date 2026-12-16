@@ -1,4 +1,4 @@
-import { Link, router, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState, type ReactNode } from 'react';
 import type { SharedProps } from '../types';
 import { CloseIcon, MenuIcon } from './Icons';
@@ -55,7 +55,7 @@ export default function AdminLayout({
     children: ReactNode;
     actions?: ReactNode;
 }) {
-    const { auth, status } = usePage<SharedProps>().props;
+    const { auth, status, siteSettings } = usePage<SharedProps>().props;
     const { can } = usePermission();
     const adminUrl = useAdminUrl();
     const [mobileOpen, setMobileOpen] = useState(false);
@@ -81,6 +81,13 @@ export default function AdminLayout({
 
     return (
         <div className="min-h-screen bg-[#F7F7F5] text-zinc-900">
+            <Head>
+                <link
+                    rel="icon"
+                    type="image/svg+xml"
+                    href={siteSettings?.site_favicon?.trim() || '/favicon.svg'}
+                />
+            </Head>
             <div className="flex min-h-screen">
                 <aside className="hidden w-64 shrink-0 flex-col border-r border-zinc-200 bg-white lg:flex">
                     <div className="border-b border-zinc-200 px-5 py-4">
