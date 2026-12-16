@@ -1,5 +1,6 @@
 mod article;
 mod category;
+mod community;
 mod curation;
 mod rbac;
 mod tag;
@@ -7,6 +8,7 @@ mod user;
 
 pub use article::{Article, ArticleFactory, ArticlePolicy, ArticleRevision};
 pub use category::{Category, CategoryPolicy};
+pub use community::{Comment, CommentPolicy, MenuItem, MenuPolicy, SettingPolicy, SiteSetting};
 pub use curation::{
     AuditLog, AuditLogPolicy, BreakingNews, BreakingNewsPolicy, CurationPolicy, HomepageSlot,
 };

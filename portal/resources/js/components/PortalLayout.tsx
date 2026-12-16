@@ -9,16 +9,32 @@ export default function PortalLayout({
     children: ReactNode;
     activeCategorySlug?: string;
 }) {
-    const { categories, breakingNews } = usePage<SharedProps>().props;
+    const { auth, categories, breakingNews, menuItems, siteSettings, locale } =
+        usePage<SharedProps>().props;
     const [searchOpen, setSearchOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
 
-    const today = new Date().toLocaleDateString('bn-BD', {
+    const isEn = locale === 'en';
+    const enabledLocales = (siteSettings.enabled_locales ?? 'bn,en')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+    const today = new Date().toLocaleDateString(isEn ? 'en-US' : 'bn-BD', {
         weekday: 'long',
         year: 'numeric',
         month: 'long',
         day: 'numeric',
     });
+
+    const headerMenus = menuItems.filter((m) => m.location === 'header');
+    const tagline = isEn
+        ? (siteSettings.tagline_en ?? 'Truth & Integrity Every Day')
+        : (siteSettings.tagline_bn ?? 'সত্য ও ন্যায়ের পথে প্রতিদিন');
+
+    const switchLocale = (nextLocale: string) => {
+        router.post('/locale', { locale: nextLocale }, { preserveScroll: true });
+    };
 
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
@@ -32,26 +48,85 @@ export default function PortalLayout({
         <div className="min-h-screen bg-white text-[#111111]">
             {/* Top Utility Bar */}
             <div className="border-b border-zinc-200 bg-[#F8F9FA] text-xs text-zinc-600">
-                <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2">
+                <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2">
                     <div className="flex items-center gap-3">
                         <span className="font-medium text-zinc-800">{today}</span>
                         <span className="hidden text-zinc-400 sm:inline">|</span>
-                        <span className="hidden sm:inline">ঢাকা সংস্করণ</span>
+                        <span className="hidden sm:inline">
+                            {isEn ? 'Dhaka Edition' : 'ঢাকা সংস্করণ'}
+                        </span>
                     </div>
-                    <div className="flex items-center gap-4">
+
+                    <div className="flex items-center gap-3 sm:gap-4">
+                        {enabledLocales.length > 1 && (
+                            <div className="inline-flex overflow-hidden rounded border border-zinc-300 bg-white text-[11px] font-semibold">
+                                {enabledLocales.includes('bn') && (
+                                    <button
+                                        type="button"
+                                        onClick={() => switchLocale('bn')}
+                                        className={`cursor-pointer px-2 py-0.5 transition ${
+                                            locale === 'bn'
+                                                ? 'bg-[#D60000] text-white'
+                                                : 'text-zinc-700 hover:bg-zinc-100'
+                                        }`}
+                                    >
+                                        বাংলা
+                                    </button>
+                                )}
+                                {enabledLocales.includes('en') && (
+                                    <button
+                                        type="button"
+                                        onClick={() => switchLocale('en')}
+                                        className={`cursor-pointer px-2 py-0.5 transition ${
+                                            locale === 'en'
+                                                ? 'bg-[#D60000] text-white'
+                                                : 'text-zinc-700 hover:bg-zinc-100'
+                                        }`}
+                                    >
+                                        EN
+                                    </button>
+                                )}
+                            </div>
+                        )}
+
                         <button
                             type="button"
                             onClick={() => setSearchOpen((v) => !v)}
                             className="cursor-pointer font-medium text-zinc-700 hover:text-[#D60000]"
                         >
-                            অনুসন্ধান
+                            {isEn ? 'Search' : 'অনুসন্ধান'}
                         </button>
-                        <a
-                            href="/rss.xml"
-                            className="font-medium text-zinc-600 hover:text-[#D60000]"
-                        >
-                            আরএসএস
-                        </a>
+
+                        {auth.user ? (
+                            <div className="flex items-center gap-2.5">
+                                <span className="font-semibold text-zinc-800">
+                                    {auth.user.name}
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => router.post('/logout')}
+                                    className="cursor-pointer text-zinc-500 hover:text-[#D60000]"
+                                >
+                                    {isEn ? 'Sign Out' : 'লগআউট'}
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="flex items-center gap-2.5">
+                                <Link
+                                    href="/login"
+                                    className="font-medium text-zinc-700 hover:text-[#D60000]"
+                                >
+                                    {isEn ? 'Sign In' : 'লগইন'}
+                                </Link>
+                                <span className="text-zinc-300">|</span>
+                                <Link
+                                    href="/register"
+                                    className="font-semibold text-[#D60000] hover:underline"
+                                >
+                                    {isEn ? 'Register' : 'নিবন্ধন'}
+                                </Link>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
@@ -64,7 +139,10 @@ export default function PortalLayout({
                             Bartayan <span className="text-[#D60000]">News</span>
                         </div>
                         <div className="mt-1 text-[11px] font-medium tracking-[0.2em] text-zinc-500 uppercase">
-                            বার্তায়ন নিউজ · সত্য ও ন্যায়ের পথে প্রতিদিন
+                            {isEn
+                                ? (siteSettings.site_name_bn ?? 'বার্তায়ন নিউজ')
+                                : (siteSettings.site_name_bn ?? 'বার্তায়ন নিউজ')}{' '}
+                            · {tagline}
                         </div>
                     </Link>
                 </div>
@@ -79,7 +157,7 @@ export default function PortalLayout({
                                 type="text"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                placeholder="খবর খুঁজুন..."
+                                placeholder={isEn ? 'Search news...' : 'খবর খুঁজুন...'}
                                 autoFocus
                                 className="flex-1 rounded border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-[#D60000] focus:outline-none"
                             />
@@ -87,39 +165,47 @@ export default function PortalLayout({
                                 type="submit"
                                 className="cursor-pointer rounded bg-[#D60000] px-5 py-2 text-xs font-semibold text-white hover:bg-[#A80000]"
                             >
-                                খুঁজুন
+                                {isEn ? 'Search' : 'খুঁজুন'}
                             </button>
                         </form>
                     </div>
                 )}
             </header>
 
-            {/* Sticky Category Navbar */}
+            {/* Dynamic Menu Builder Navbar */}
             <nav className="sticky top-0 z-30 border-b-2 border-[#111111] bg-white/95 backdrop-blur">
                 <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 py-2.5 text-sm font-semibold">
-                    <Link
-                        href="/"
-                        className={`shrink-0 rounded px-3 py-1 transition ${
-                            !activeCategorySlug
-                                ? 'bg-[#D60000] text-white'
-                                : 'text-zinc-800 hover:text-[#D60000]'
-                        }`}
-                    >
-                        সর্বশেষ
-                    </Link>
-                    {categories.map((cat) => (
-                        <Link
-                            key={cat.id}
-                            href={`/category/${cat.slug}`}
-                            className={`shrink-0 rounded px-3 py-1 transition ${
-                                activeCategorySlug === cat.slug
-                                    ? 'bg-[#D60000] text-white'
-                                    : 'text-zinc-800 hover:text-[#D60000]'
-                            }`}
-                        >
-                            {cat.name_bn}
-                        </Link>
-                    ))}
+                    {headerMenus.map((item) => {
+                        const isHome = item.url === '/' && !activeCategorySlug;
+                        const isCat =
+                            activeCategorySlug && item.url === `/category/${activeCategorySlug}`;
+                        const active = isHome || isCat;
+                        const label = isEn ? item.label_en : item.label_bn;
+
+                        return item.open_in_new_tab ? (
+                            <a
+                                key={item.id}
+                                href={item.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="shrink-0 rounded px-3 py-1 text-zinc-800 transition hover:text-[#D60000]"
+                            >
+                                {label}
+                            </a>
+                        ) : (
+                            <Link
+                                key={item.id}
+                                href={item.url}
+                                className={`shrink-0 rounded px-3 py-1 transition ${
+                                    active
+                                        ? 'bg-[#D60000] text-white'
+                                        : 'text-zinc-800 hover:text-[#D60000]'
+                                }`}
+                            >
+                                {label}
+                            </Link>
+                        );
+                    })}
                 </div>
             </nav>
 
@@ -128,12 +214,15 @@ export default function PortalLayout({
                 <div className="border-b border-zinc-200 bg-[#FFF5F5]">
                     <div className="mx-auto flex max-w-7xl items-center overflow-hidden px-4 py-2">
                         <span className="mr-4 shrink-0 rounded bg-[#D60000] px-2.5 py-0.5 text-xs font-bold tracking-wide text-white">
-                            ব্রেকিং
+                            {isEn ? 'BREAKING' : 'ব্রেকিং'}
                         </span>
                         <div className="min-w-0 flex-1 overflow-hidden">
                             <div className="animate-ticker gap-10 text-sm font-medium text-zinc-900">
                                 {[...breakingNews, ...breakingNews].map((item, i) => (
-                                    <span key={`${item.id}-${i}`} className="inline-flex items-center gap-2">
+                                    <span
+                                        key={`${item.id}-${i}`}
+                                        className="inline-flex items-center gap-2"
+                                    >
                                         <span className="h-1.5 w-1.5 rounded-full bg-[#D60000]" />
                                         {item.article ? (
                                             <Link
@@ -164,7 +253,9 @@ export default function PortalLayout({
                                 Bartayan <span className="text-[#D60000]">News</span>
                             </div>
                             <p className="mt-1 text-xs text-zinc-500">
-                                বার্তায়ন নিউজ · প্রগতিশীল ও নির্ভীক সাংবাদিকতা
+                                {isEn
+                                    ? 'Independent & Fearless Journalism'
+                                    : 'বার্তায়ন নিউজ · প্রগতিশীল ও নির্ভীক সাংবাদিকতা'}
                             </p>
                         </div>
                         <div className="flex flex-wrap gap-4 text-xs font-semibold text-zinc-700">
@@ -174,13 +265,17 @@ export default function PortalLayout({
                                     href={`/category/${cat.slug}`}
                                     className="hover:text-[#D60000]"
                                 >
-                                    {cat.name_bn}
+                                    {isEn ? cat.name : cat.name_bn}
                                 </Link>
                             ))}
                         </div>
                     </div>
                     <div className="mt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-zinc-500">
-                        <span>© ২০২৬ Bartayan News (বার্তায়ন নিউজ)। সর্বস্বত্ব সংরক্ষিত।</span>
+                        <span>
+                            {isEn
+                                ? '© 2026 Bartayan News. All rights reserved.'
+                                : '© ২০২৬ Bartayan News (বার্তায়ন নিউজ)। সর্বস্বত্ব সংরক্ষিত।'}
+                        </span>
                         <div className="flex items-center gap-4">
                             <a href="/rss.xml" className="hover:text-[#D60000]">
                                 RSS Feed

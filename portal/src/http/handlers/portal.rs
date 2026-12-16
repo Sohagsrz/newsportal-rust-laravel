@@ -4,7 +4,7 @@ use laravel::head::{self, Head, OgImage, OgType};
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
-use crate::models::{Article, Category, HomepageSlot, User};
+use crate::models::{Article, Category, Comment, HomepageSlot, User};
 
 #[laravel::query]
 pub struct SearchQuery {
@@ -160,12 +160,20 @@ pub async fn show_article(
 
     head::merge(page_head);
 
+    let comments = Comment::query()
+        .filter(Comment::article_id.eq(full_article.id) & Comment::status.eq("approved"))
+        .with(Comment::user)
+        .order_by(Comment::created_at.desc())
+        .get()
+        .await?;
+
     Ok(inertia::render(
         "Portal/Article",
         props! {
             article => full_article,
             relatedArticles => related,
             mostReadArticles => most_read,
+            comments => comments,
         },
     ))
 }

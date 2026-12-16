@@ -1,26 +1,35 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
-use crate::http::handlers::{admin, auth, portal, seo};
+use crate::http::handlers::{admin, auth, comments, locale, portal, seo};
 
 pub fn routes(route: &mut Router) {
-    // Public Prothom Alo News Portal
+    // Public News Portal
     route.get("/", portal::home);
     route.get("/news/{article}", portal::show_article);
     route.get("/category/{category}", portal::show_category);
     route.get("/search", portal::search);
+    route.post("/locale", locale::update);
 
     // SEO: Dynamic Sitemap, RSS Feed & Robots
     route.get("/sitemap.xml", seo::sitemap);
     route.get("/rss.xml", seo::rss);
     route.get("/robots.txt", seo::robots);
 
-    // Authentication
+    // Reader & Staff Authentication
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/login", auth::show_login);
         route.post("/login", auth::login);
+        route.get("/register", auth::show_register);
+        route.post("/register", auth::register);
     });
     route.post("/logout", auth::logout);
+
+    // Reader Comments
+    route.middleware(Authenticate).group(|route| {
+        route.post("/news/{article}/comments", comments::store);
+        route.delete("/comments/{comment}", comments::destroy);
+    });
 
     // RBAC-Protected Newsroom Admin Panel
     route.middleware(Authenticate)
@@ -40,6 +49,18 @@ pub fn routes(route: &mut Router) {
             route.post("/categories", admin::categories::store);
             route.put("/categories/{category}", admin::categories::update);
             route.delete("/categories/{category}", admin::categories::destroy);
+
+            route.get("/menus", admin::menus::index);
+            route.post("/menus", admin::menus::store);
+            route.put("/menus/{item}", admin::menus::update);
+            route.delete("/menus/{item}", admin::menus::destroy);
+
+            route.get("/comments", admin::comments::index);
+            route.put("/comments/{comment}", admin::comments::update);
+            route.delete("/comments/{comment}", admin::comments::destroy);
+
+            route.get("/settings", admin::settings::index);
+            route.post("/settings", admin::settings::update);
 
             route.get("/users", admin::users::index);
             route.post("/users", admin::users::store);

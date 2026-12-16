@@ -52,6 +52,7 @@ pub async fn database() -> laravel::Result<()> {
         ("Sub-Editor", "sub_editor", "Desk review, editing, and publishing"),
         ("Reporter", "reporter", "Drafting and submitting stories for review"),
         ("Columnist", "columnist", "Submitting opinion and commentary pieces"),
+        ("Reader", "reader", "Registered reader who can comment on stories"),
     ];
 
     let mut role_ids = std::collections::HashMap::new();
@@ -448,6 +449,48 @@ pub async fn database() -> laravel::Result<()> {
     )
     .statement()
     .await?;
+
+    let menu_defaults = [
+        ("header", "সর্বশেষ", "Latest", "/", 0),
+        ("header", "বাংলাদেশ", "Bangladesh", "/category/bangladesh", 1),
+        ("header", "রাজনীতি", "Politics", "/category/politics", 2),
+        ("header", "বিশ্ব", "World", "/category/world", 3),
+        ("header", "বাণিজ্য", "Business", "/category/business", 4),
+        ("header", "খেলা", "Sports", "/category/sports", 5),
+        ("header", "বিনোদন", "Entertainment", "/category/entertainment", 6),
+        ("header", "মতামত", "Opinion", "/category/opinion", 7),
+        ("header", "প্রযুক্তি", "Technology", "/category/technology", 8),
+        ("header", "জীবনযাপন", "Lifestyle", "/category/lifestyle", 9),
+    ];
+
+    for (location, label_bn, label_en, url, sort_order) in menu_defaults {
+        db::query!(
+            "INSERT INTO menu_items (location, label_bn, label_en, url, sort_order, is_active, open_in_new_tab, created_at, updated_at)
+             VALUES ({location}, {label_bn}, {label_en}, {url}, {sort_order}, true, false, {now}, {now})"
+        )
+        .statement()
+        .await?;
+    }
+
+    let setting_defaults = [
+        ("default_locale", "bn"),
+        ("enabled_locales", "bn,en"),
+        ("site_name_bn", "বার্তায়ন নিউজ"),
+        ("site_name_en", "Bartayan News"),
+        ("tagline_bn", "সত্য ও ন্যায়ের পথে প্রতিদিন"),
+        ("tagline_en", "Truth & Integrity Every Day"),
+        ("comments_require_approval", "false"),
+    ];
+
+    for (key, value) in setting_defaults {
+        db::query!(
+            "INSERT INTO site_settings (key, value, created_at, updated_at)
+             VALUES ({key}, {value}, {now}, {now})
+             ON CONFLICT (key) DO NOTHING"
+        )
+        .statement()
+        .await?;
+    }
 
     Ok(())
 }

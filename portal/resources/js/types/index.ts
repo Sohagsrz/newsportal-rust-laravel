@@ -109,6 +109,28 @@ export interface AuditLog {
     user?: User | null;
 }
 
+export interface Comment {
+    id: number;
+    article_id: number;
+    user_id: number;
+    body: string;
+    status: string;
+    created_at: string;
+    user?: User;
+    article?: Article;
+}
+
+export interface MenuItem {
+    id: number;
+    location: string;
+    label_bn: string;
+    label_en: string;
+    url: string;
+    sort_order: number;
+    is_active: boolean;
+    open_in_new_tab: boolean;
+}
+
 export interface SharedProps {
     name: string;
     auth: {
@@ -118,6 +140,9 @@ export interface SharedProps {
     };
     categories: Category[];
     breakingNews: BreakingNews[];
+    menuItems: MenuItem[];
+    siteSettings: Record<string, string>;
+    locale: 'bn' | 'en';
     status: string | null;
     [key: string]: unknown;
 }

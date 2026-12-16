@@ -117,3 +117,44 @@ async fn rbac_enforces_reporter_vs_editor_workflow(app: Application) {
     // Now visible on public portal
     app.get("/news/new-economic-corridor").await.assert_ok();
 }
+
+#[laravel::test]
+async fn reader_can_register_comment_and_switch_locale(app: Application) {
+    seeders::database().await.unwrap();
+
+    // Reader registers
+    app.post("/register")
+        .json(&json!({
+            "name": "Hasan Mahmud",
+            "email": "hasan@example.com",
+            "password": "password123"
+        }))
+        .await
+        .assert_redirect();
+
+    let reader = User::query()
+        .filter(User::email.eq("hasan@example.com"))
+        .first_or_fail()
+        .await
+        .unwrap();
+
+    // Reader CANNOT access admin panel or menu builder
+    app.get("/admin").acting_as(&reader).await.assert_forbidden();
+    app.get("/admin/menus")
+        .acting_as(&reader)
+        .await
+        .assert_forbidden();
+
+    // Reader CAN post a comment on an article
+    app.post("/news/metro-rail-elevated-expressway-dhaka-traffic/comments")
+        .json(&json!({ "body": "খুবই গুরুত্বপূর্ণ উদ্যোগ!" }))
+        .acting_as(&reader)
+        .await
+        .assert_redirect();
+
+    // Locale switcher works
+    app.post("/locale")
+        .json(&json!({ "locale": "en" }))
+        .await
+        .assert_redirect();
+}

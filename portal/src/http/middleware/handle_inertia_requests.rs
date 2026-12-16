@@ -1,8 +1,9 @@
 use laravel::inertia::{self, Props, props};
 use laravel::prelude::*;
 use serde_json::json;
+use std::collections::HashMap;
 
-use crate::models::{BreakingNews, Category, User};
+use crate::models::{BreakingNews, Category, MenuItem, SiteSetting, User};
 
 pub struct HandleInertiaRequests;
 
@@ -31,6 +32,30 @@ impl inertia::Middleware for HandleInertiaRequests {
             .get()
             .await?;
 
+        let menu_items = MenuItem::query()
+            .filter(MenuItem::is_active.eq(true))
+            .order_by(MenuItem::sort_order.asc())
+            .order_by(MenuItem::id.asc())
+            .get()
+            .await?;
+
+        let setting_rows = SiteSetting::query().get().await?;
+        let mut site_settings = HashMap::new();
+        for row in setting_rows {
+            site_settings.insert(row.key, row.value);
+        }
+
+        let default_locale = site_settings
+            .get("default_locale")
+            .cloned()
+            .unwrap_or_else(|| "bn".to_string());
+
+        let locale = request
+            .session()
+            .ok()
+            .and_then(|session| session.get::<String>("locale"))
+            .unwrap_or(default_locale);
+
         Ok(props! {
             name => laravel::config().app.name.clone(),
             auth => json!({
@@ -40,6 +65,9 @@ impl inertia::Middleware for HandleInertiaRequests {
             }),
             categories => categories,
             breakingNews => breaking_news,
+            menuItems => menu_items,
+            siteSettings => site_settings,
+            locale => locale,
             status => request.session().ok().and_then(|session| session.get::<String>("status")),
         })
     }

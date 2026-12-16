@@ -70,6 +70,16 @@ export default function Login() {
                             {processing ? 'Signing in...' : 'Sign In'}
                         </button>
                     </form>
+
+                    <div className="mt-5 border-t border-zinc-200 pt-4 text-center text-xs text-zinc-600">
+                        New reader?{' '}
+                        <Link
+                            href="/register"
+                            className="font-semibold text-[#D60000] hover:underline"
+                        >
+                            Create an account to comment
+                        </Link>
+                    </div>
                 </div>
             </div>
         </>
