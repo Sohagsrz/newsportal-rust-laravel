@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import AdSlot from '../../components/AdSlot';
 import { PlayIcon } from '../../components/Icons';
 import PortalLayout from '../../components/PortalLayout';
@@ -61,6 +61,80 @@ export default function Home({
     const [selectedChoice, setSelectedChoice] = useState<'a' | 'b' | 'c'>('a');
 
     const moreCat = morePagination.more_cat ?? null;
+    const perPage = morePagination.per_page || 6;
+    const [feedItems, setFeedItems] = useState<Article[]>(moreArticles);
+    const [feedPage, setFeedPage] = useState<number>(morePagination.page);
+    const [feedLastPage, setFeedLastPage] = useState<number>(morePagination.last_page);
+    const [feedTotal, setFeedTotal] = useState<number>(morePagination.total);
+    const [loadingMore, setLoadingMore] = useState(false);
+    const loadMoreRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        setFeedItems(moreArticles);
+        setFeedPage(morePagination.page);
+        setFeedLastPage(morePagination.last_page);
+        setFeedTotal(morePagination.total);
+    }, [
+        moreArticles,
+        morePagination.page,
+        morePagination.last_page,
+        morePagination.total,
+        moreCat,
+    ]);
+
+    const loadNextPage = useCallback(async () => {
+        if (loadingMore || feedPage >= feedLastPage) return;
+        const nextPage = feedPage + 1;
+        setLoadingMore(true);
+        try {
+            const params = new URLSearchParams({
+                page: String(nextPage),
+                per_page: String(perPage),
+            });
+            if (moreCat) params.set('category', moreCat);
+            const res = await fetch(`/api/v1/articles?${params.toString()}`, {
+                headers: { Accept: 'application/json' },
+            });
+            if (!res.ok) return;
+            const json = (await res.json()) as {
+                data?: Article[];
+                meta?: { page: number; per_page: number; total: number };
+            };
+            const incoming = json.data ?? [];
+            setFeedItems((prev) => {
+                const seen = new Set(prev.map((a) => a.id));
+                const fresh = incoming.filter((a) => !seen.has(a.id));
+                return [...prev, ...fresh];
+            });
+            setFeedPage(nextPage);
+            if (json.meta) {
+                setFeedTotal(json.meta.total);
+                setFeedLastPage(
+                    Math.max(1, Math.ceil(json.meta.total / (json.meta.per_page || perPage))),
+                );
+            }
+        } catch {
+            // ignore transient network errors
+        } finally {
+            setLoadingMore(false);
+        }
+    }, [loadingMore, feedPage, feedLastPage, perPage, moreCat]);
+
+    useEffect(() => {
+        const el = loadMoreRef.current;
+        if (!el || typeof IntersectionObserver === 'undefined') return;
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries[0]?.isIntersecting && feedPage < feedLastPage && !loadingMore) {
+                    void loadNextPage();
+                }
+            },
+            { rootMargin: '250px' },
+        );
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [feedPage, feedLastPage, loadingMore, loadNextPage]);
+
     const moreHref = (pageNum: number, catSlug: string | null = moreCat) => {
         const params = new URLSearchParams();
         if (pageNum > 1) params.set('page', String(pageNum));
@@ -575,8 +649,8 @@ export default function Home({
                     </h2>
                     <span className="text-xs font-medium text-zinc-500">
                         {isEn
-                            ? `Page ${morePagination.page} of ${morePagination.last_page} (${morePagination.total} stories)`
-                            : `পৃষ্ঠা ${morePagination.page} / ${morePagination.last_page} (${morePagination.total}টি সংবাদ)`}
+                            ? `Showing ${feedItems.length} of ${feedTotal} stories`
+                            : `দেখানো হচ্ছে ${feedItems.length} / ${feedTotal}টি সংবাদ`}
                     </span>
                 </div>
 
@@ -614,7 +688,7 @@ export default function Home({
                     </div>
                 )}
 
-                {moreArticles.length === 0 ? (
+                {feedItems.length === 0 ? (
                     <p className="py-8 text-center text-sm text-zinc-500">
                         {isEn
                             ? 'No stories found in this category.'
@@ -622,7 +696,7 @@ export default function Home({
                     </p>
                 ) : (
                     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {moreArticles.map((article) => (
+                        {feedItems.map((article) => (
                             <article
                                 key={article.id}
                                 className="group border-b border-zinc-200 pb-5"
@@ -656,73 +730,40 @@ export default function Home({
                                     <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-zinc-600">
                                         {article.summary}
                                     </p>
-                                    <div className="mt-2 text-[11px] text-zinc-500">
-                                        {formatRelativeTime(
-                                            article.published_at || article.created_at,
-                                            locale,
-                                        )}
-                                    </div>
                                 </Link>
                             </article>
                         ))}
                     </div>
                 )}
 
-                {morePagination.last_page > 1 && (
-                    <nav
-                        aria-label="More News Pagination"
-                        className="mt-8 flex flex-wrap items-center justify-center gap-2"
-                    >
-                        {morePagination.page > 1 ? (
-                            <Link
-                                href={moreHref(morePagination.page - 1)}
-                                preserveScroll
-                                className="rounded border border-zinc-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 hover:border-[#D60000] hover:text-[#D60000]"
-                            >
-                                {isEn ? '← Previous' : '← পূর্ববর্তী'}
-                            </Link>
-                        ) : (
-                            <span className="rounded border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-xs font-semibold text-zinc-400">
-                                {isEn ? '← Previous' : '← পূর্ববর্তী'}
+                {/* Auto-Scroll Infinite Loader */}
+                <div
+                    ref={loadMoreRef}
+                    className="mt-8 flex min-h-12 flex-col items-center justify-center gap-3"
+                >
+                    {loadingMore ? (
+                        <div className="flex items-center gap-2.5 text-xs font-semibold text-zinc-600">
+                            <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-zinc-300 border-t-[#D60000]" />
+                            <span>
+                                {isEn ? 'Loading more news...' : 'আরও সংবাদ লোড হচ্ছে...'}
                             </span>
-                        )}
-
-                        {Array.from(
-                            { length: morePagination.last_page },
-                            (_, idx) => idx + 1,
-                        ).map((pageNum) => {
-                            const active = pageNum === morePagination.page;
-                            return (
-                                <Link
-                                    key={pageNum}
-                                    href={moreHref(pageNum)}
-                                    preserveScroll
-                                    className={`rounded border px-3 py-1.5 text-xs font-bold transition ${
-                                        active
-                                            ? 'border-[#D60000] bg-[#D60000] text-white'
-                                            : 'border-zinc-300 bg-white text-zinc-700 hover:border-[#D60000] hover:text-[#D60000]'
-                                    }`}
-                                >
-                                    {pageNum}
-                                </Link>
-                            );
-                        })}
-
-                        {morePagination.page < morePagination.last_page ? (
-                            <Link
-                                href={moreHref(morePagination.page + 1)}
-                                preserveScroll
-                                className="rounded border border-zinc-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 hover:border-[#D60000] hover:text-[#D60000]"
-                            >
-                                {isEn ? 'Next →' : 'পরবর্তী →'}
-                            </Link>
-                        ) : (
-                            <span className="rounded border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-xs font-semibold text-zinc-400">
-                                {isEn ? 'Next →' : 'পরবর্তী →'}
+                        </div>
+                    ) : feedPage < feedLastPage ? (
+                        <button
+                            type="button"
+                            onClick={() => void loadNextPage()}
+                            className="cursor-pointer rounded border border-zinc-300 bg-white px-5 py-2 text-xs font-semibold text-zinc-700 transition hover:border-[#D60000] hover:text-[#D60000]"
+                        >
+                            {isEn ? 'Load More Stories' : 'আরও সংবাদ দেখুন'}
+                        </button>
+                    ) : (
+                        feedItems.length > 0 && (
+                            <span className="text-xs text-zinc-400">
+                                {isEn ? 'All stories loaded' : 'সব সংবাদ দেখানো হয়েছে'}
                             </span>
-                        )}
-                    </nav>
-                )}
+                        )
+                    )}
+                </div>
             </section>
 
         </PortalLayout>
