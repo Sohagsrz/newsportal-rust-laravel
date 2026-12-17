@@ -1,4 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
+import LazyImage from '../../components/LazyImage';
 import PortalLayout from '../../components/PortalLayout';
 import { formatRelativeTime } from '../../lib/time';
 import type { Article, Category, SharedProps } from '../../types';
@@ -40,10 +41,11 @@ export default function CategoryPage({ category, articles, mostReadArticles }: P
                                 >
                                     <Link href={`/news/${article.slug}`} className="block">
                                         {article.featured_image && (
-                                            <img
+                                            <LazyImage
                                                 src={article.featured_image}
                                                 alt={article.title}
-                                                className="mb-3 h-48 w-full object-cover"
+                                                wrapperClassName="mb-3"
+                                                className="h-48 w-full object-cover"
                                             />
                                         )}
                                         <h2 className="font-serif text-lg font-bold leading-snug text-zinc-900 group-hover:text-[#D60000]">

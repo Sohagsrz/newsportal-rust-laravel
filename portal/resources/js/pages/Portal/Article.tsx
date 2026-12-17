@@ -1,5 +1,6 @@
 import { Link, router, useForm, usePage } from '@inertiajs/react';
 import AdSlot from '../../components/AdSlot';
+import LazyImage from '../../components/LazyImage';
 import PortalLayout from '../../components/PortalLayout';
 import RichBody from '../../components/RichBody';
 import type { Article, Comment, SharedProps } from '../../types';
@@ -108,10 +109,10 @@ export default function ArticleDetail({
 
                     {article.featured_image && (
                         <figure className="mb-6">
-                            <img
+                            <LazyImage
                                 src={article.featured_image}
                                 alt={article.title}
-                                className="w-full bg-zinc-100 object-cover"
+                                className="w-full object-cover"
                             />
                             {(article.image_caption || article.image_credit) && (
                                 <figcaption className="mt-2 border-b border-zinc-200 pb-2 text-xs text-zinc-500">
@@ -275,10 +276,11 @@ export default function ArticleDetail({
                                         className="group flex gap-3 border-b border-zinc-100 pb-4"
                                     >
                                         {rel.featured_image && (
-                                            <img
+                                            <LazyImage
                                                 src={rel.featured_image}
                                                 alt={rel.title}
-                                                className="h-20 w-28 shrink-0 object-cover"
+                                                wrapperClassName="shrink-0"
+                                                className="h-20 w-28 object-cover"
                                             />
                                         )}
                                         <h3 className="font-serif text-sm font-bold leading-snug text-zinc-900 group-hover:text-[#D60000]">

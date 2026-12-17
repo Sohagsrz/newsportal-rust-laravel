@@ -2,6 +2,7 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import AdSlot from '../../components/AdSlot';
 import { PlayIcon } from '../../components/Icons';
+import LazyImage from '../../components/LazyImage';
 import PortalLayout from '../../components/PortalLayout';
 import { formatRelativeTime } from '../../lib/time';
 import type {
@@ -198,13 +199,12 @@ export default function Home({
                                     </div>
                                 </div>
                                 {leadArticle.featured_image && (
-                                    <div className="order-1 overflow-hidden bg-zinc-100 md:order-2 md:col-span-7">
-                                        <img
-                                            src={leadArticle.featured_image}
-                                            alt={leadArticle.title}
-                                            className="h-64 w-full object-cover transition duration-500 group-hover:scale-[1.02] sm:h-80"
-                                        />
-                                    </div>
+                                    <LazyImage
+                                        src={leadArticle.featured_image}
+                                        alt={leadArticle.title}
+                                        wrapperClassName="order-1 md:order-2 md:col-span-7"
+                                        className="h-64 w-full object-cover transition duration-500 group-hover:scale-[1.02] sm:h-80"
+                                    />
                                 )}
                             </Link>
                         </article>
@@ -219,13 +219,12 @@ export default function Home({
                             >
                                 <Link href={`/news/${article.slug}`} className="block">
                                     {article.featured_image && (
-                                        <div className="mb-3 overflow-hidden bg-zinc-100">
-                                            <img
-                                                src={article.featured_image}
-                                                alt={article.title}
-                                                className="h-44 w-full object-cover transition duration-500 group-hover:scale-[1.02]"
-                                            />
-                                        </div>
+                                        <LazyImage
+                                            src={article.featured_image}
+                                            alt={article.title}
+                                            wrapperClassName="mb-3"
+                                            className="h-44 w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+                                        />
                                     )}
                                     {article.kicker && (
                                         <span className="text-[11px] font-bold text-[#D60000]">
@@ -422,7 +421,7 @@ export default function Home({
                                 className="group block text-left"
                             >
                                 <div className="relative mb-3 overflow-hidden bg-zinc-900">
-                                    <img
+                                    <LazyImage
                                         src={v.thumbnail_url}
                                         alt={v.title}
                                         className="h-44 w-full object-cover opacity-90 transition duration-500 group-hover:scale-105 group-hover:opacity-100"
@@ -516,13 +515,12 @@ export default function Home({
                                 href={`/photos/${photo.id}`}
                                 className="group block text-left"
                             >
-                                <div className="mb-2.5 overflow-hidden bg-zinc-100">
-                                    <img
-                                        src={photo.image_url}
-                                        alt={photo.title}
-                                        className="h-48 w-full object-cover transition duration-500 group-hover:scale-105"
-                                    />
-                                </div>
+                                <LazyImage
+                                    src={photo.image_url}
+                                    alt={photo.title}
+                                    wrapperClassName="mb-2.5"
+                                    className="h-48 w-full object-cover transition duration-500 group-hover:scale-105"
+                                />
                                 <h3 className="font-serif text-base font-bold leading-snug text-zinc-900 group-hover:text-[#D60000]">
                                     {isEn && photo.title_en ? photo.title_en : photo.title}
                                 </h3>
@@ -578,13 +576,12 @@ export default function Home({
                                         }`}
                                     >
                                         {first.featured_image && (
-                                            <div className="mb-3 overflow-hidden bg-zinc-100">
-                                                <img
-                                                    src={first.featured_image}
-                                                    alt={first.title}
-                                                    className="h-56 w-full object-cover transition duration-500 group-hover:scale-[1.02]"
-                                                />
-                                            </div>
+                                            <LazyImage
+                                                src={first.featured_image}
+                                                alt={first.title}
+                                                wrapperClassName="mb-3"
+                                                className="h-56 w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+                                            />
                                         )}
                                         <h3 className="font-serif text-xl font-bold leading-snug text-zinc-900 group-hover:text-[#D60000]">
                                             {first.title}
@@ -609,13 +606,12 @@ export default function Home({
                                                     className="group flex flex-col border-b border-zinc-100 pb-4"
                                                 >
                                                     {item.featured_image && (
-                                                        <div className="mb-2.5 overflow-hidden bg-zinc-100">
-                                                            <img
-                                                                src={item.featured_image}
-                                                                alt={item.title}
-                                                                className="h-36 w-full object-cover transition duration-500 group-hover:scale-[1.02]"
-                                                            />
-                                                        </div>
+                                                        <LazyImage
+                                                            src={item.featured_image}
+                                                            alt={item.title}
+                                                            wrapperClassName="mb-2.5"
+                                                            className="h-36 w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+                                                        />
                                                     )}
                                                     <h4 className="font-serif text-base font-bold leading-snug text-zinc-900 group-hover:text-[#D60000]">
                                                         {item.title}
@@ -703,13 +699,12 @@ export default function Home({
                             >
                                 <Link href={`/news/${article.slug}`} className="block">
                                     {article.featured_image && (
-                                        <div className="mb-3 overflow-hidden bg-zinc-100">
-                                            <img
-                                                src={article.featured_image}
-                                                alt={article.title}
-                                                className="h-48 w-full object-cover transition duration-500 group-hover:scale-[1.02]"
-                                            />
-                                        </div>
+                                        <LazyImage
+                                            src={article.featured_image}
+                                            alt={article.title}
+                                            wrapperClassName="mb-3"
+                                            className="h-48 w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+                                        />
                                     )}
                                     <div className="flex items-center justify-between gap-2">
                                         <span className="text-[11px] font-bold text-[#D60000]">

@@ -1,4 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
+import LazyImage from '../../components/LazyImage';
 import PortalLayout from '../../components/PortalLayout';
 import { formatRelativeTime } from '../../lib/time';
 import type { Article, SharedProps, Tag } from '../../types';
@@ -41,10 +42,11 @@ export default function TagPage({ tag, articles }: Props) {
                         >
                             <Link href={`/news/${article.slug}`} className="block">
                                 {article.featured_image && (
-                                    <img
+                                    <LazyImage
                                         src={article.featured_image}
                                         alt={article.title}
-                                        className="mb-3 h-48 w-full object-cover"
+                                        wrapperClassName="mb-3"
+                                        className="h-48 w-full object-cover"
                                     />
                                 )}
                                 {article.category && (
