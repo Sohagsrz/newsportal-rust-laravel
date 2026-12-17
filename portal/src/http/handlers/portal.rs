@@ -16,6 +16,7 @@ pub struct SearchQuery {
 #[laravel::query]
 pub struct HomeQuery {
     pub page: Option<usize>,
+    pub more_cat: Option<String>,
 }
 
 #[derive(serde::Serialize)]
@@ -85,7 +86,7 @@ pub async fn home(Query(query): Query<HomeQuery>, session: Session) -> laravel::
         let cat_articles: Vec<Article> = all_published
             .iter()
             .filter(|a| a.category_id == cat.id)
-            .take(4)
+            .take(5)
             .cloned()
             .collect();
         if !cat_articles.is_empty() {
@@ -96,21 +97,26 @@ pub async fn home(Query(query): Query<HomeQuery>, session: Session) -> laravel::
         }
     }
 
-    // Paginated "More News" feed (excluding lead + secondary hero stories)
-    let mut hero_ids = std::collections::HashSet::new();
-    if let Some(ref lead) = lead_article {
-        hero_ids.insert(lead.id);
-    }
-    for sec in &secondary_articles {
-        hero_ids.insert(sec.id);
-    }
+    // Paginated "More News" feed (supports optional category filter via ?more_cat=slug)
+    let active_more_cat = query
+        .more_cat
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string);
 
     let more_pool: Vec<Article> = all_published
         .iter()
-        .filter(|a| !hero_ids.contains(&a.id))
+        .filter(|a| {
+            if let Some(ref slug) = active_more_cat {
+                &a.category.slug == slug
+            } else {
+                true
+            }
+        })
         .cloned()
         .collect();
-    let per_page: usize = 9;
+    let per_page: usize = 6;
     let total_more = more_pool.len();
     let last_page = std::cmp::max(1, total_more.div_ceil(per_page));
     let current_page = query.page.unwrap_or(1).clamp(1, last_page);
@@ -190,6 +196,7 @@ pub async fn home(Query(query): Query<HomeQuery>, session: Session) -> laravel::
                 "per_page": per_page,
                 "total": total_more,
                 "last_page": last_page,
+                "more_cat": active_more_cat,
             }),
             videos => videos,
             photos => photos,
