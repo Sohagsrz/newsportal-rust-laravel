@@ -1,7 +1,8 @@
-import { Link, router } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import PortalLayout from '../../components/PortalLayout';
-import type { Article } from '../../types';
+import { formatRelativeTime } from '../../lib/time';
+import type { Article, SharedProps } from '../../types';
 
 interface Props {
     query: string;
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export default function SearchPage({ query, articles }: Props) {
+    const { locale } = usePage<SharedProps>().props;
     const [term, setTerm] = useState(query);
 
     const submit = (e: React.FormEvent) => {
@@ -51,9 +53,17 @@ export default function SearchPage({ query, articles }: Props) {
                             href={`/news/${article.slug}`}
                             className="group block py-4"
                         >
-                            <span className="text-xs font-bold text-[#D60000]">
-                                {article.category?.name_bn}
-                            </span>
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-bold text-[#D60000]">
+                                    {article.category?.name_bn}
+                                </span>
+                                <span className="text-[11px] text-zinc-500">
+                                    {formatRelativeTime(
+                                        article.published_at || article.created_at,
+                                        locale,
+                                    )}
+                                </span>
+                            </div>
                             <h2 className="mt-1 font-serif text-xl font-bold text-zinc-900 group-hover:text-[#D60000]">
                                 {article.title}
                             </h2>

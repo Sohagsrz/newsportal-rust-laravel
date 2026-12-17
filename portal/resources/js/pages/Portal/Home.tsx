@@ -3,6 +3,7 @@ import { useState } from 'react';
 import AdSlot from '../../components/AdSlot';
 import { PlayIcon } from '../../components/Icons';
 import PortalLayout from '../../components/PortalLayout';
+import { formatRelativeTime } from '../../lib/time';
 import type {
     Article,
     Category,
@@ -115,6 +116,11 @@ export default function Home({
                                             ? leadArticle.category?.name
                                             : leadArticle.category?.name_bn}{' '}
                                         · {leadArticle.author?.name ?? 'নিজস্ব প্রতিবেদক'}
+                                        {formatRelativeTime(
+                                            leadArticle.published_at || leadArticle.created_at,
+                                            locale,
+                                        ) &&
+                                            ` · ${formatRelativeTime(leadArticle.published_at || leadArticle.created_at, locale)}`}
                                     </div>
                                 </div>
                                 {leadArticle.featured_image && (
@@ -158,6 +164,12 @@ export default function Home({
                                     <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-zinc-600">
                                         {article.summary}
                                     </p>
+                                    <div className="mt-2 text-[11px] text-zinc-500">
+                                        {formatRelativeTime(
+                                            article.published_at || article.created_at,
+                                            locale,
+                                        )}
+                                    </div>
                                 </Link>
                             </article>
                         ))}
@@ -212,6 +224,11 @@ export default function Home({
                                                 : item.category?.name_bn}
                                             {sidebarTab === 'most_read' &&
                                                 ` · ${item.view_count.toLocaleString()} ${isEn ? 'reads' : 'পঠিত'}`}
+                                            {formatRelativeTime(
+                                                item.published_at || item.created_at,
+                                                locale,
+                                            ) &&
+                                                ` · ${formatRelativeTime(item.published_at || item.created_at, locale)}`}
                                         </div>
                                     </div>
                                 </Link>
@@ -385,6 +402,18 @@ export default function Home({
                                 </p>
                                 <div className="mt-2 text-xs font-semibold text-zinc-700">
                                     — {op.author?.name}
+                                    {formatRelativeTime(
+                                        op.published_at || op.created_at,
+                                        locale,
+                                    ) && (
+                                        <span className="ml-2 font-normal text-zinc-500">
+                                            ·{' '}
+                                            {formatRelativeTime(
+                                                op.published_at || op.created_at,
+                                                locale,
+                                            )}
+                                        </span>
+                                    )}
                                 </div>
                             </Link>
                         ))}
@@ -489,6 +518,12 @@ export default function Home({
                                         <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-zinc-600">
                                             {first.summary}
                                         </p>
+                                        <div className="mt-2 text-[11px] text-zinc-500">
+                                            {formatRelativeTime(
+                                                first.published_at || first.created_at,
+                                                locale,
+                                            )}
+                                        </div>
                                     </Link>
 
                                     {rest.length > 0 && (
@@ -514,6 +549,12 @@ export default function Home({
                                                     <p className="mt-1 line-clamp-2 text-xs text-zinc-600">
                                                         {item.summary}
                                                     </p>
+                                                    <div className="mt-1.5 text-[11px] text-zinc-500">
+                                                        {formatRelativeTime(
+                                                            item.published_at || item.created_at,
+                                                            locale,
+                                                        )}
+                                                    </div>
                                                 </Link>
                                             ))}
                                         </div>
@@ -596,17 +637,31 @@ export default function Home({
                                             />
                                         </div>
                                     )}
-                                    <span className="text-[11px] font-bold text-[#D60000]">
-                                        {isEn
-                                            ? article.category?.name
-                                            : article.category?.name_bn}
-                                    </span>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-[11px] font-bold text-[#D60000]">
+                                            {isEn
+                                                ? article.category?.name
+                                                : article.category?.name_bn}
+                                        </span>
+                                        <span className="text-[11px] text-zinc-500">
+                                            {formatRelativeTime(
+                                                article.published_at || article.created_at,
+                                                locale,
+                                            )}
+                                        </span>
+                                    </div>
                                     <h3 className="mt-1 font-serif text-lg font-bold leading-snug text-zinc-900 group-hover:text-[#D60000]">
                                         {article.title}
                                     </h3>
                                     <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-zinc-600">
                                         {article.summary}
                                     </p>
+                                    <div className="mt-2 text-[11px] text-zinc-500">
+                                        {formatRelativeTime(
+                                            article.published_at || article.created_at,
+                                            locale,
+                                        )}
+                                    </div>
                                 </Link>
                             </article>
                         ))}

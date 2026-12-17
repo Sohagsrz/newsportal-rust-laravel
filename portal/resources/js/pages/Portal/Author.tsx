@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import PortalLayout from '../../components/PortalLayout';
+import { formatRelativeTime } from '../../lib/time';
 import type { Article, SharedProps, User } from '../../types';
 
 interface Props {
@@ -70,6 +71,12 @@ export default function AuthorPage({ author, articles }: Props) {
                                 <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-zinc-600">
                                     {article.summary}
                                 </p>
+                                <div className="mt-2 text-[11px] text-zinc-500">
+                                    {formatRelativeTime(
+                                        article.published_at || article.created_at,
+                                        locale,
+                                    )}
+                                </div>
                             </Link>
                         </article>
                     ))}
