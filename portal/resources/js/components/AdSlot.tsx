@@ -27,14 +27,15 @@ function HtmlAdRenderer({ html, routeUrl }: { html: string; routeUrl: string }) 
             for (const oldScript of scripts) {
                 const src = oldScript.getAttribute('src');
                 if (src) {
-                    const alreadyLoaded = Array.from(document.querySelectorAll('script[src]')).some(
-                        (s) => s.getAttribute('src') === src,
+                    const alreadyLoaded = Array.from(document.scripts).some(
+                        (s) => !container.contains(s) && s.getAttribute('src') === src,
                     );
                     if (!alreadyLoaded) {
                         const headScript = document.createElement('script');
                         for (const attr of Array.from(oldScript.attributes)) {
                             headScript.setAttribute(attr.name, attr.value);
                         }
+                        headScript.async = oldScript.async;
                         document.head.appendChild(headScript);
                     }
                     oldScript.remove();
