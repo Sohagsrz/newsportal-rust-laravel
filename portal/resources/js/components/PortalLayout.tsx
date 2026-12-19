@@ -1,5 +1,5 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { SharedProps } from '../types';
 import AdSlot from './AdSlot';
 import { CloseIcon, MenuIcon, SearchIcon } from './Icons';
@@ -23,12 +23,19 @@ export default function PortalLayout({
         .map((s) => s.trim())
         .filter(Boolean);
 
-    const today = new Date().toLocaleDateString(isEn ? 'en-US' : 'bn-BD', {
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-    });
+    const [today, setToday] = useState('');
+
+    useEffect(() => {
+        setToday(
+            new Date().toLocaleDateString(isEn ? 'en-US' : 'bn-BD', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                timeZone: 'Asia/Dhaka',
+            }),
+        );
+    }, [isEn]);
 
     const headerMenus = menuItems.filter((m) => m.location === 'header');
     const siteNameEn = siteSettings.site_name_en?.trim() || 'Bartayan News';

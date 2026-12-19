@@ -85,7 +85,10 @@ export default function AdSlot({
         const trackKey = `${ad.id}:${url}`;
         if (trackedRef.current === trackKey) return;
         trackedRef.current = trackKey;
-        void fetch(`/ads/${ad.id}/impression`, { method: 'POST' }).catch(() => {});
+        void fetch(`/ads/${ad.id}/impression`, {
+            method: 'POST',
+            keepalive: true,
+        }).catch(() => {});
     }, [ad?.id, url]);
 
     if (!ad) return null;

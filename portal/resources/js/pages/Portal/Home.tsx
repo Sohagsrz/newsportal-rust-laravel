@@ -4,7 +4,7 @@ import AdSlot from '../../components/AdSlot';
 import { PlayIcon } from '../../components/Icons';
 import LazyImage from '../../components/LazyImage';
 import PortalLayout from '../../components/PortalLayout';
-import { formatRelativeTime } from '../../lib/time';
+import TimeAgo from '../../components/TimeAgo';
 import type {
     Article,
     Category,
@@ -191,11 +191,13 @@ export default function Home({
                                             ? leadArticle.category?.name
                                             : leadArticle.category?.name_bn}{' '}
                                         · {leadArticle.author?.name ?? 'নিজস্ব প্রতিবেদক'}
-                                        {formatRelativeTime(
-                                            leadArticle.published_at || leadArticle.created_at,
-                                            locale,
-                                        ) &&
-                                            ` · ${formatRelativeTime(leadArticle.published_at || leadArticle.created_at, locale)}`}
+                                        <TimeAgo
+                                            date={
+                                                leadArticle.published_at ||
+                                                leadArticle.created_at
+                                            }
+                                            prefix=" · "
+                                        />
                                     </div>
                                 </div>
                                 {leadArticle.featured_image && (
@@ -238,10 +240,9 @@ export default function Home({
                                         {article.summary}
                                     </p>
                                     <div className="mt-2 text-[11px] text-zinc-500">
-                                        {formatRelativeTime(
-                                            article.published_at || article.created_at,
-                                            locale,
-                                        )}
+                                        <TimeAgo
+                                            date={article.published_at || article.created_at}
+                                        />
                                     </div>
                                 </Link>
                             </article>
@@ -297,11 +298,10 @@ export default function Home({
                                                 : item.category?.name_bn}
                                             {sidebarTab === 'most_read' &&
                                                 ` · ${item.view_count.toLocaleString()} ${isEn ? 'reads' : 'পঠিত'}`}
-                                            {formatRelativeTime(
-                                                item.published_at || item.created_at,
-                                                locale,
-                                            ) &&
-                                                ` · ${formatRelativeTime(item.published_at || item.created_at, locale)}`}
+                                            <TimeAgo
+                                                date={item.published_at || item.created_at}
+                                                prefix=" · "
+                                            />
                                         </div>
                                     </div>
                                 </Link>
@@ -475,18 +475,11 @@ export default function Home({
                                 </p>
                                 <div className="mt-2 text-xs font-semibold text-zinc-700">
                                     — {op.author?.name}
-                                    {formatRelativeTime(
-                                        op.published_at || op.created_at,
-                                        locale,
-                                    ) && (
-                                        <span className="ml-2 font-normal text-zinc-500">
-                                            ·{' '}
-                                            {formatRelativeTime(
-                                                op.published_at || op.created_at,
-                                                locale,
-                                            )}
-                                        </span>
-                                    )}
+                                    <TimeAgo
+                                        date={op.published_at || op.created_at}
+                                        prefix=" · "
+                                        className="ml-2 font-normal text-zinc-500"
+                                    />
                                 </div>
                             </Link>
                         ))}
@@ -590,10 +583,9 @@ export default function Home({
                                             {first.summary}
                                         </p>
                                         <div className="mt-2 text-[11px] text-zinc-500">
-                                            {formatRelativeTime(
-                                                first.published_at || first.created_at,
-                                                locale,
-                                            )}
+                                            <TimeAgo
+                                                date={first.published_at || first.created_at}
+                                            />
                                         </div>
                                     </Link>
 
@@ -620,10 +612,12 @@ export default function Home({
                                                         {item.summary}
                                                     </p>
                                                     <div className="mt-1.5 text-[11px] text-zinc-500">
-                                                        {formatRelativeTime(
-                                                            item.published_at || item.created_at,
-                                                            locale,
-                                                        )}
+                                                        <TimeAgo
+                                                            date={
+                                                                item.published_at ||
+                                                                item.created_at
+                                                            }
+                                                        />
                                                     </div>
                                                 </Link>
                                             ))}
@@ -713,10 +707,12 @@ export default function Home({
                                                 : article.category?.name_bn}
                                         </span>
                                         <span className="text-[11px] text-zinc-500">
-                                            {formatRelativeTime(
-                                                article.published_at || article.created_at,
-                                                locale,
-                                            )}
+                                            <TimeAgo
+                                                date={
+                                                    article.published_at ||
+                                                    article.created_at
+                                                }
+                                            />
                                         </span>
                                     </div>
                                     <h3 className="mt-1 font-serif text-lg font-bold leading-snug text-zinc-900 group-hover:text-[#D60000]">

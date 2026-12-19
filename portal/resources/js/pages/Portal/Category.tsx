@@ -1,8 +1,8 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import LazyImage from '../../components/LazyImage';
 import PortalLayout from '../../components/PortalLayout';
-import { formatRelativeTime } from '../../lib/time';
-import type { Article, Category, SharedProps } from '../../types';
+import TimeAgo from '../../components/TimeAgo';
+import type { Article, Category } from '../../types';
 
 interface Props {
     category: Category;
@@ -11,7 +11,6 @@ interface Props {
 }
 
 export default function CategoryPage({ category, articles, mostReadArticles }: Props) {
-    const { locale } = usePage<SharedProps>().props;
     return (
         <PortalLayout activeCategorySlug={category.slug}>
             <div className="mb-8 border-b-2 border-[#D60000] pb-3">
@@ -55,10 +54,12 @@ export default function CategoryPage({ category, articles, mostReadArticles }: P
                                             {article.summary}
                                         </p>
                                         <div className="mt-2 text-[11px] text-zinc-500">
-                                            {formatRelativeTime(
-                                                article.published_at || article.created_at,
-                                                locale,
-                                            )}
+                                            <TimeAgo
+                                                date={
+                                                    article.published_at ||
+                                                    article.created_at
+                                                }
+                                            />
                                         </div>
                                     </Link>
                                 </article>

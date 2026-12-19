@@ -1,7 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import LazyImage from '../../components/LazyImage';
 import PortalLayout from '../../components/PortalLayout';
-import { formatRelativeTime } from '../../lib/time';
+import TimeAgo from '../../components/TimeAgo';
 import type { Article, SharedProps, Tag } from '../../types';
 
 interface Props {
@@ -61,10 +61,9 @@ export default function TagPage({ tag, articles }: Props) {
                                     {article.summary}
                                 </p>
                                 <div className="mt-2 text-[11px] text-zinc-500">
-                                    {formatRelativeTime(
-                                        article.published_at || article.created_at,
-                                        locale,
-                                    )}
+                                    <TimeAgo
+                                        date={article.published_at || article.created_at}
+                                    />
                                 </div>
                             </Link>
                         </article>
